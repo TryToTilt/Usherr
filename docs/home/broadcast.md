@@ -164,7 +164,12 @@ Right (the look and the language switch when you press OK):
 
 - **The menu** (Always open, Icons, Hidden) and how fast it slides away with a
   mouse.
-- **Look**: Broadcast, Usherr Neu, Neu with the new layout, or Usherr Classic.
+- **Look**: Broadcast, Bridge, Usherr Neu, Neu with the new layout, or Usherr Classic.
+  **Bridge** is Broadcast dressed as a starship's console: black, with the
+  menu as a column of coloured blocks joined to the top bar by an elbow,
+  round buttons and tall, narrow letters. Everything works as in Broadcast,
+  the remote included. It is dark only, and made for a tablet on the wall or
+  the table, upright or on its side.
 - **Light or dark**. Broadcast is made dark first, for a TV in a dim room;
   there's a light version too.
 - **Text size**: Regular or TV (everything bigger, for the sofa; a

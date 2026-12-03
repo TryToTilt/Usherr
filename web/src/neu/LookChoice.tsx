@@ -10,6 +10,7 @@ export default function LookChoice() {
   const [tv, setTv] = useState(tvSizeOn)
   const looks: [Look, string][] = [
     ['broadcast', t('Broadcast')],
+    ['bridge', t('Bridge')],
     ['neu', t('Usherr Neu')],
     ['lobby', t('Neu, new layout')],
     ['classic', t('Usherr Classic')],
@@ -23,7 +24,7 @@ export default function LookChoice() {
           </button>
         ))}
       </div>
-      {(look === 'lobby' || look === 'broadcast') && (
+      {(look === 'lobby' || look === 'broadcast' || look === 'bridge') && (
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
           <input
             type="checkbox"
@@ -37,6 +38,7 @@ export default function LookChoice() {
         </label>
       )}
       <span style={{ color: 'var(--text-dim)' }}>{t('Broadcast is dark and clear, made to be used from the sofa with a TV remote as well as a mouse.')}</span>
+      <span style={{ color: 'var(--text-dim)' }}>{t('Bridge is Broadcast dressed as a starship’s console: coloured bars and elbows, round buttons and tall, narrow letters. Made for a tablet on the wall or the table, upright or on its side.')}</span>
       <span style={{ color: 'var(--text-dim)' }}>{t('Neu is Usherr’s own soft look; Classic is the look it has always had. Neu, new layout is Neu with your libraries down the side, tabs along the bottom of a phone and a Server area for admins. Also kept in this browser.')}</span>
     </div>
   )

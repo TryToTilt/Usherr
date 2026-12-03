@@ -5,6 +5,12 @@ whose changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## [Unreleased]
 
+A test build, 2.66.0-beta.1 (a pre-release), carries what is listed here so far.
+
+### Added
+
+- **Bridge**, a new look: Broadcast dressed as a starship's console, in the spirit of the LCARS-style fan dashboards. The menu is a column of coloured blocks joined to the top bar by an elbow, buttons are pills, headings are tall and narrow (Antonio), and cards have a coloured bar down their left side. It keeps Broadcast's layout and remote keys, works upright or on its side, and its styles and font are only fetched in a browser that picks it. Pick it under **You › Your settings › Look**.
+
 ## [2.65.0] - 2026-11-26
 
 Built on Mediarium 4.1.2 (was 3.9.4). Everything in its 4.0.0 to 4.1.2 releases comes in; see [CHANGELOG.md](CHANGELOG.md).

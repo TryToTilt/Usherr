@@ -83,13 +83,14 @@ export default function YourSettings() {
           label={t('Look')}
           choices={[
             { id: 'broadcast', label: t('Broadcast') },
+            { id: 'bridge', label: t('Bridge') },
             { id: 'neu', label: t('Usherr Neu') },
             { id: 'lobby', label: t('Neu, new layout') },
             { id: 'classic', label: t('Usherr Classic') },
           ]}
           value={savedLook()}
           onChoose={(l: Look) => chooseLook(l)}
-          onFocus={say(t('Look'), t('Broadcast is this look, made for a TV remote as well as a mouse. Classic and Neu stay for computers. Switching reloads the page.'))}
+          onFocus={say(t('Look'), t('Broadcast is made for a TV remote as well as a mouse; Bridge is Broadcast dressed as a starship’s console. Classic and Neu stay for computers. Switching reloads the page.'))}
         />
         <ChoiceRow
           label={t('Light or dark')}
