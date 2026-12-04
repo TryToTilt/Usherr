@@ -64,3 +64,10 @@ test('every Broadcast rule is behind data-look or data-layout="broadcast"', () =
     }
   }
 })
+
+test('the Bridge deck is only fetched in the Bridge look, never with the app shell itself', () => {
+  const shell = readFileSync(new URL('../components/AppShell.tsx', import.meta.url), 'utf8')
+  assert.match(shell, /lazy\(\(\) => import\('\.\.\/neu\/bridge\/BridgeDeck'\)\)/)
+  assert.match(shell, /bridgeOn\(\) && \(/)
+  assert.doesNotMatch(shell, /^import .*BridgeDeck/m)
+})

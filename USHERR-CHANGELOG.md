@@ -5,11 +5,12 @@ whose changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## [Unreleased]
 
-A test build, 2.66.0-beta.1 (a pre-release), carries what is listed here so far.
+Test builds (pre-releases) carry what is listed here so far: 2.66.0-beta.1 the Bridge look, 2.66.0-beta.2 its console deck.
 
 ### Added
 
 - **Bridge**, a new look: Broadcast dressed as a starship's console, in the spirit of the LCARS-style fan dashboards. The menu is a column of coloured blocks joined to the top bar by an elbow, buttons are pills, headings are tall and narrow (Antonio), and cards have a coloured bar down their left side. It keeps Broadcast's layout and remote keys, works upright or on its side, and its styles and font are only fetched in a browser that picks it. Pick it under **You › Your settings › Look**.
+- **Bridge's console deck**: above the top bar, joined to the menu by elbows as on the show's screens. The time with a blinking colon and the stardate; a data cascade whose rows light up one by one, with your server's real counts among the numbers; readouts for downloads, library, wanted and free space that flash when they change; a scanner while something downloads; a scrolling access log of what was added and what's coming; and a blinking red alert when Usherr has a problem. Motion moves in hard steps, as on the show. Switches for console chirps (made in the browser, off at first), for motion (also off with the system's reduced-motion setting) and for a compact deck. Bridge also has the screen-accurate TNG colours now, codes on the menu's blocks, and section titles set in bars.
 
 ## [2.65.0] - 2026-11-26
 

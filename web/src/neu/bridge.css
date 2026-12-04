@@ -17,22 +17,27 @@
 /* ---- Tokens ----------------------------------------------------------------
    Two :not()s lift these over Broadcast's dark and light tokens. */
 :root[data-look='broadcast'][data-skin='bridge']:not(#b):not(#c) {
-  /* the console's colours */
-  --l-orange: #ff9900;
-  --l-gold: #ffcc66;
-  --l-peach: #ffcc99;
-  --l-tan: #ff9966;
-  --l-lilac: #cc99cc;
-  --l-violet: #9999cc;
-  --l-blue: #9999ff;
-  --l-sky: #99ccff;
-  --l-red: #cc6666;
-  --l-pink: #cc6699;
+  /* the console's colours: the screen-accurate TNG set (as fans have measured
+     them off the show's panels), on true black. Named by role here. */
+  --l-orange: #ec943a; /* orange */
+  --l-gold: #faa41b; /* gold, the brightest: focus and live readings */
+  --l-peach: #fcc19f; /* almond creme */
+  --l-tan: #ea9c72; /* butterscotch */
+  --l-almond: #d29b7f; /* almond */
+  --l-sienna: #c47d69; /* subdued sienna */
+  --l-lilac: #c082a9; /* true mauve */
+  --l-mauve: #9d698a; /* dusty mauve */
+  --l-violet: #8a72a7; /* lilac */
+  --l-sky: #baa4e5; /* african violet */
+  --l-blue: #8899ff; /* bluey */
+  --l-red: #cf4f4f; /* red, for alerts only */
+  --l-pink: #c082a9;
   --l-gap: 4px;
   --l-bar: 12px;
   --l-font: 'Antonio', 'Oswald', 'Arial Narrow', ui-sans-serif, sans-serif;
 
   --b-base: #000000;
+  --l-black: #000000;
   --b-panel: #000000;
   --b-surface: #0a0a10;
   --b-cell: #17131d;
@@ -40,29 +45,29 @@
   --b-line: #2a2233;
   --b-line-hi: #4d3f5e;
   --b-elevated: #120f18;
-  --b-focus: #ffcc66;
+  --b-focus: #faa41b;
   --b-on-focus: #000000;
-  --b-selected: #ff9900;
+  --b-selected: #ec943a;
   --b-on-selected: #000000;
   --b-ring: #ffffff;
-  --b-glow: #99ccff;
-  --b-ok: #99cc66;
-  --b-warn: #ffcc66;
-  --b-error: #ff6666;
-  --b-text: #f4e7d8;
-  --b-dim: #c7b3cf;
-  --b-faint: #8a7b96;
-  --b-link: #99ccff;
-  --b-primary: #ff9900;
+  --b-glow: #8899ff;
+  --b-ok: #9ccf7a;
+  --b-warn: #faa41b;
+  --b-error: #cf4f4f;
+  --b-text: #f6e6d8;
+  --b-dim: #baa4e5;
+  --b-faint: #8a72a7;
+  --b-link: #8899ff;
+  --b-primary: #ec943a;
   --b-on-primary: #000000;
   --b-scrim: rgba(0, 0, 0, 0.8);
-  --b-movie: #ffcc66;
-  --b-tv: #99ccff;
-  --b-music: #cc6699;
-  --b-book: #cc99cc;
-  --b-audiobook: #ff9966;
-  --b-comic: #99cc66;
-  --b-manga: #9999ff;
+  --b-movie: #faa41b;
+  --b-tv: #8899ff;
+  --b-music: #c082a9;
+  --b-book: #baa4e5;
+  --b-audiobook: #ea9c72;
+  --b-comic: #9ccf7a;
+  --b-manga: #8a72a7;
   --on-kind: #000000;
 
   --font-display: var(--l-font);
@@ -331,3 +336,414 @@
 /* words on a chosen (orange) chip are dark, counts too */
 :root[data-look='broadcast'][data-skin='bridge'] .chip.active *,
 :root[data-look='broadcast'][data-skin='bridge'] .room-chip.active * { color: #000 !important; }
+
+
+/* ==========================================================================
+   ALIVE: the deck, the split frame, codes and motion (bridge/BridgeDeck.tsx)
+   Motion follows the show's screens: colours and lights change in hard steps
+   (keyframes that jump, never ease), lights blink at 1, 2 and 3.5 seconds,
+   a press brightens to 115% and dims to 80%. Only the access log glides.
+   Everything stops for data-bridge-still (the deck's Motion switch) and for
+   the system's reduced-motion setting.
+   ========================================================================== */
+
+@property --l-fill-a {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #baa4e5;
+}
+
+@keyframes bridge-blink {
+  0%, 49.99% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+@keyframes bridge-idle-a {
+  0%, 49.99% { --l-fill-a: #baa4e5; }
+  50%, 79.99% { --l-fill-a: #ec943a; }
+  80%, 100% { --l-fill-a: #8899ff; }
+}
+@keyframes bridge-seg-cycle {
+  0%, 9.99% { background-color: #000; }
+  10%, 49.99% { background-color: #ea9c72; }
+  50%, 79.99% { background-color: #fcc19f; }
+  80%, 94.99% { background-color: #cf4f4f; }
+  95%, 100% { background-color: #000; }
+}
+@keyframes bridge-flash {
+  0%, 24.99% { color: #000; background-color: #faa41b; }
+  25%, 49.99% { color: #ffffff; background-color: transparent; }
+  50%, 100% { color: inherit; background-color: transparent; }
+}
+@keyframes bridge-scan {
+  0%, 12.49% { background-color: #faa41b; }
+  12.5%, 100% { background-color: #3b2f4a; }
+}
+@keyframes bridge-alert {
+  0%, 49.99% { background-color: #cf4f4f; color: #000; }
+  50%, 100% { background-color: #000; color: #cf4f4f; }
+}
+@keyframes bridge-alert-arm {
+  0%, 49.99% { border-bottom-color: #cf4f4f; }
+  50%, 100% { border-bottom-color: #ec943a; }
+}
+@keyframes bridge-ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes bridge-boot {
+  0%, 39.99% { opacity: 0; }
+  40%, 59.99% { opacity: 1; filter: brightness(1.6); }
+  60%, 100% { opacity: 1; filter: none; }
+}
+@keyframes bridge-reveal {
+  0%, 29.99% { opacity: 0; }
+  30%, 59.99% { opacity: 0.35; }
+  60%, 84.99% { opacity: 0.7; }
+  85%, 100% { opacity: 1; }
+}
+@keyframes bridge-title {
+  0%, 29.99% { color: #ffffff; }
+  30%, 64.99% { color: #faa41b; }
+  65%, 100% { color: #ec943a; }
+}
+
+/* ---- Presses: brighter under the pointer, dimmer while held ---------------- */
+:root[data-look='broadcast'][data-skin='bridge'] button:hover:not(:disabled),
+:root[data-look='broadcast'][data-skin='bridge'] a.btn-link:hover,
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar a:hover { filter: brightness(1.15); }
+:root[data-look='broadcast'][data-skin='bridge'] button:active:not(:disabled),
+:root[data-look='broadcast'][data-skin='bridge'] a.btn-link:active,
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar a:active,
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro:active { filter: brightness(0.8); }
+
+/* ---- The deck: the upper frame, above the top bar ------------------------- */
+:root[data-look='broadcast'][data-skin='bridge'] {
+  --bd-h: 150px;
+  --l-top: 78px;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-deck='min'] { --bd-h: 62px; }
+
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  height: var(--bd-h);
+  margin: 0 0 var(--l-gap);
+  padding: 10px 14px 8px 16px;
+  background: #000;
+  border-bottom: var(--l-bar) solid var(--l-orange);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(0, 1fr) 20px;
+  grid-template-areas: 'clock cascade readouts controls' 'clock log log controls';
+  column-gap: 16px;
+  row-gap: 6px;
+  font-family: var(--l-font);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--l-sky);
+  overflow: visible; /* the arm's blocks hang in the border */
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'clock log readouts controls';
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-alert] { animation: bridge-alert-arm 2s infinite; }
+
+/* the time, the date and the stardate */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-clock { grid-area: clock; display: flex; align-items: flex-end; gap: 14px; min-width: 0; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-time {
+  font-size: 76px;
+  line-height: 0.82;
+  font-weight: 700;
+  color: var(--l-orange);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bd-colon { animation: bridge-blink 2s infinite; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-when { display: flex; flex-direction: column; gap: 2px; line-height: 1.05; padding-bottom: 2px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-day { color: var(--l-gold); font-size: 1.05rem; font-weight: 600; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-date { color: var(--l-peach); font-size: 0.85rem; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-sd { color: var(--l-sky); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-time { font-size: 44px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-when { flex-direction: row; gap: 10px; align-items: baseline; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-date { display: none; }
+
+/* the data cascade: rows of numbers, lit one by one */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-cascade {
+  grid-area: cascade;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bd-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+  height: 1.1em;
+  overflow: hidden;
+  color: var(--l-violet);
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bd-row.off { visibility: hidden; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-row.lit { color: var(--l-sky); }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-row.lit .bd-cell.live { color: #fff; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-cell { text-align: right; flex: none; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-cell.dark { visibility: hidden; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-cell.live { color: var(--l-gold); }
+
+/* the readouts: a coloured bar, a small label, a big number */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-readouts {
+  grid-area: readouts;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(88px, auto));
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: 4px;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-readouts { grid-template-columns: repeat(3, auto); align-items: center; align-content: center; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 1px 8px 2px 10px;
+  border-left: 8px solid var(--l-c, var(--l-sky));
+  border-radius: 10px 0 0 10px;
+  background: #000;
+  color: var(--l-peach) !important;
+  text-decoration: none !important;
+  line-height: 1;
+  min-width: 0;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro.t-a { --l-c: var(--l-orange); }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro.t-b { --l-c: var(--l-blue); }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro.t-c { --l-c: var(--l-lilac); }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro.t-d { --l-c: var(--l-tan); }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro-label { font-size: 0.7rem; color: var(--l-sky); letter-spacing: 0.1em; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro-value { font-size: 1.45rem; font-weight: 600; color: var(--l-c); font-variant-numeric: tabular-nums; animation: bridge-flash 900ms 1; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-ro-value { font-size: 1.2rem; }
+
+/* the scanner: eight lights that run while something downloads */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-scan { grid-column: 1 / -1; display: flex; gap: 3px; height: 8px; padding-left: 18px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-scan { grid-column: auto; width: 90px; padding-left: 0; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-scan i { flex: 1; border-radius: 999px; background: #3b2f4a; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-busy] .bd-scan i { animation: bridge-scan 1.6s infinite; animation-delay: calc(var(--i) * 0.2s); }
+
+/* the alert: red, blinking, only when something needs looking at */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-alert {
+  order: -1;
+  height: 24px;
+  line-height: 20px;
+  border-radius: 999px 0 0 999px;
+  padding: 2px 12px;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-decoration: none !important;
+  animation: bridge-alert 1s infinite;
+}
+
+/* the switches: small pills down the right */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-controls { grid-area: controls; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-controls { flex-direction: row; align-items: center; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck .bd-toggle {
+  min-height: 0 !important;
+  height: 24px;
+  min-width: 82px;
+  padding: 0 12px 1px !important;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  border-radius: 999px 0 0 999px !important;
+  justify-content: flex-end;
+  align-items: flex-end;
+  display: flex;
+  background: var(--l-mauve) !important;
+  color: #000 !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck .bd-toggle.on { background: var(--l-orange) !important; }
+
+/* the access log: the one thing that glides */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log { grid-area: log; display: flex; align-items: center; gap: 8px; min-width: 0; height: 20px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log-head {
+  flex: none;
+  background: var(--l-sienna);
+  color: #000;
+  border-radius: 999px 0 0 999px;
+  padding: 0 10px 0 14px;
+  font-size: 0.72rem;
+  line-height: 20px;
+  letter-spacing: 0.12em;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log-window { flex: 1; min-width: 0; overflow: hidden; height: 20px; border-right: 10px solid var(--l-sienna); border-radius: 0 999px 999px 0; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log-track { display: flex; width: max-content; gap: 48px; animation: bridge-ticker calc(var(--n) * 7s) linear infinite; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log:hover .bd-log-track,
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log:focus-within .bd-log-track { animation-play-state: paused; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log-line { white-space: nowrap; color: var(--l-peach); font-size: 0.85rem; line-height: 20px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log-line::before { content: '\25CF'; color: var(--l-orange); margin-right: 10px; font-size: 0.6rem; vertical-align: 2px; }
+
+/* the end of the deck's arm: a few blocks, one blinking, one changing colour */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-arm { position: absolute; right: 0; bottom: calc(-1 * var(--l-bar)); height: var(--l-bar); display: flex; gap: 6px; padding-left: 6px; background: #000; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-arm i { display: block; height: 100%; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-arm .seg-1 { width: 54px; background: var(--l-sky); }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-arm .seg-2 { width: 28px; background: var(--l-red); animation: bridge-blink 3.5s infinite; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-arm .seg-3 { width: 70px; background: var(--l-tan); animation: bridge-seg-cycle 6.5s infinite; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-arm .seg-4 { width: 40px; background: var(--l-blue); border-radius: 0 999px 999px 0; }
+
+/* powering on: the deck's parts light up one after another, once */
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck > * { animation: bridge-boot 700ms 1 both; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck > :nth-child(2) { animation-delay: 120ms; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck > :nth-child(3) { animation-delay: 240ms; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck > :nth-child(4) { animation-delay: 360ms; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck > :nth-child(5) { animation-delay: 480ms; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck > .bd-arm { animation: none; }
+
+/* ---- The split frame: the menu column joins the deck above and the top bar below */
+@media (min-width: 901px) {
+  /* an elbow is a straight column with a tight inner curve where it meets the bar:
+     colour, with a black notch cut out of its inner side (three layers make the
+     notch and its rounded corner) */
+  :root[data-look='broadcast'][data-skin='bridge'][data-bridge-deck] .sidebar .brand {
+    --l-notch: var(--l-ex, 28px);
+    --l-in: var(--l-r-in, 22px);
+    min-height: var(--bd-h) !important;
+    height: var(--bd-h);
+    margin-bottom: var(--l-gap) !important;
+    border-radius: 0 0 0 var(--l-r-out, 44px) !important;
+    background:
+      linear-gradient(#000, #000) right 0 top 0 / var(--l-notch) calc(var(--bd-h) - var(--l-bar) - var(--l-in)) no-repeat,
+      linear-gradient(#000, #000) right 0 top 0 / calc(var(--l-notch) - var(--l-in)) calc(var(--bd-h) - var(--l-bar)) no-repeat,
+      radial-gradient(circle at 100% 0, #000 70%, transparent 71%) right calc(var(--l-notch) - var(--l-in)) top calc(var(--bd-h) - var(--l-bar) - var(--l-in)) / var(--l-in) var(--l-in) no-repeat,
+      var(--l-orange) !important;
+  }
+  :root[data-look='broadcast'][data-skin='bridge'][data-bridge-deck] .topbar {
+    height: var(--l-top);
+    min-height: var(--l-top);
+    box-sizing: border-box;
+  }
+  :root[data-look='broadcast'][data-skin='bridge'][data-bridge-deck] .sidebar .side-scroll::before {
+    --l-notch: var(--l-ex, 28px);
+    --l-in: var(--l-r-in, 22px);
+    content: '';
+    display: block;
+    flex: none;
+    height: var(--l-top);
+    margin-bottom: var(--l-gap);
+    border-radius: var(--l-r-out, 44px) 0 0 0;
+    background:
+      linear-gradient(#000, #000) right 0 bottom 0 / var(--l-notch) calc(var(--l-top) - var(--l-bar) - var(--l-in)) no-repeat,
+      linear-gradient(#000, #000) right 0 bottom 0 / calc(var(--l-notch) - var(--l-in)) calc(var(--l-top) - var(--l-bar)) no-repeat,
+      radial-gradient(circle at 100% 100%, #000 70%, transparent 71%) right calc(var(--l-notch) - var(--l-in)) top var(--l-bar) / var(--l-in) var(--l-in) no-repeat,
+      var(--l-orange);
+  }
+  /* the open menu is a wide column: a wider curve */
+  :root[data-look='broadcast'][data-skin='bridge'] .app-shell:not(.mm-icons) .sidebar { --l-ex: 72px; --l-r-out: 110px; --l-r-in: 32px; }
+}
+
+/* without the menu column (a phone, a tablet upright) the deck draws its own elbow */
+@media (max-width: 900px) {
+  :root[data-look='broadcast'][data-skin='bridge'] .bdeck { padding-left: 40px; border-top-left-radius: 0; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bdeck::before {
+    /* a narrow column down the left, curving into the deck's arm */
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: calc(100% + var(--l-bar));
+    border-bottom-left-radius: 26px;
+    background:
+      linear-gradient(#000, #000) right 0 top 0 / 14px calc(100% - var(--l-bar) - 12px) no-repeat,
+      linear-gradient(#000, #000) right 0 top 0 / 2px calc(100% - var(--l-bar)) no-repeat,
+      radial-gradient(circle at 100% 0, #000 70%, transparent 71%) right 2px bottom var(--l-bar) / 12px 12px no-repeat,
+      var(--l-orange);
+  }
+}
+@media (max-width: 700px) {
+  :root[data-look='broadcast'][data-skin='bridge'] .bdeck { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'clock readouts controls' 'log log controls'; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bd-cascade { display: none; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bd-time { font-size: 56px; }
+}
+@media (max-width: 480px) {
+  :root[data-look='broadcast'][data-skin='bridge'] .bdeck,
+  :root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'clock controls' 'log log'; grid-template-rows: auto 20px; height: auto; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bd-readouts { display: none; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bdeck .bd-controls { flex-direction: row; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bdeck .bd-toggle { min-width: 0; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bd-time, :root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-time { font-size: 40px; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bd-when { display: none; }
+}
+
+/* ---- Codes on the menu's blocks: "03-4872", as on the console ------------- */
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav { counter-reset: lcars-block; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a { counter-increment: lcars-block; position: relative; }
+:root[data-look='broadcast'][data-skin='bridge'] .app-shell:not(.mm-icons) .sidebar .one-nav > a::after {
+  content: counter(lcars-block, decimal-leading-zero) '-' var(--l-code, '0');
+  display: block !important;
+  position: absolute;
+  top: 3px;
+  left: 8px;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: #000;
+  opacity: 0.7;
+  background: none !important;
+  width: auto !important;
+  height: auto !important;
+  box-shadow: none !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .app-shell:not(.mm-icons) .sidebar .one-nav > a .nav-ico { opacity: 0.85; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(1) { --l-code: '4872'; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(2) { --l-code: '262000'; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(3) { --l-code: '1701'; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(4) { --l-code: '0419'; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(5) { --l-code: '74656'; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(6) { --l-code: '3108'; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(7) { --l-code: '88'; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(8) { --l-code: '5150'; }
+
+/* the column below the menu: three idle blocks, the top one changing colour */
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .side-scroll::after {
+  background: linear-gradient(180deg, var(--l-fill-a) 0 54px, #000 54px 58px, var(--l-red) 58px 82px, #000 82px 86px, var(--l-violet) 86px) !important;
+  animation: bridge-idle-a 5.5s infinite;
+  min-height: 120px !important;
+}
+
+/* ---- Section headings sit in a bar, as titles do on the console ----------- */
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head { position: relative; isolation: isolate; }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 12px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--l-sienna) 0 24px, transparent 24px 30px, var(--l-mauve) 30px calc(100% - 30px), transparent calc(100% - 30px) calc(100% - 24px), var(--l-sienna) calc(100% - 24px));
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head > h2 { background: #000; padding: 0 12px; margin-left: 30px !important; }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head > a,
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head > button { background: #000 !important; padding-left: 12px !important; padding-right: 12px !important; margin-right: 30px; }
+
+/* ---- A new page: the content comes on in steps, the title flashes --------- */
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-sweep] .content > * { animation: bridge-reveal 420ms 1 both; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-sweep] .topbar .top-title { animation: bridge-title 520ms 1 both; }
+
+/* ---- Still: the Motion switch is off, or the system asks for less motion -- */
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-still] *,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-still] *::before,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-still] *::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-look='broadcast'][data-skin='bridge'] *,
+  :root[data-look='broadcast'][data-skin='bridge'] *::before,
+  :root[data-look='broadcast'][data-skin='bridge'] *::after { animation: none !important; }
+}
