@@ -94,3 +94,34 @@ export function chooseLook(look: Look) {
   applyLook(look)
   window.location.reload()
 }
+
+// Usherr Bridge: how posters are framed. "block" (a console block under the
+// art, the default), "screen" (a viewscreen frame with a header bar),
+// "readout" (a bracket and a big number), "frame" (an elbow round the card) or
+// "plain" (Broadcast's own). Kept in this browser; set on <html> as
+// data-bridge-posters by neu/bridge.ts before the first paint. The hero spots
+// (Home's top, a title's page) always get the elbow frame.
+export type BridgePosters = 'block' | 'screen' | 'readout' | 'frame' | 'plain'
+
+export const BRIDGE_POSTERS_KEY = 'usherr-bridge-posters'
+
+export function bridgePostersFrom(saved: string | null): BridgePosters {
+  return saved === 'screen' || saved === 'readout' || saved === 'frame' || saved === 'plain' ? saved : 'block'
+}
+
+export function bridgePosters(): BridgePosters {
+  try {
+    return bridgePostersFrom(localStorage.getItem(BRIDGE_POSTERS_KEY))
+  } catch {
+    return 'block'
+  }
+}
+
+export function chooseBridgePosters(p: BridgePosters) {
+  try {
+    localStorage.setItem(BRIDGE_POSTERS_KEY, p)
+  } catch {
+    // not kept, but it still applies until the page is reloaded
+  }
+  document.documentElement.dataset.bridgePosters = p
+}

@@ -9,7 +9,7 @@ import { isAdmin, isViewer } from '../api'
 import { useAuth } from '../AuthContext'
 import { MENU_HIDE_EVENT, menuHideSeconds, STORAGE_KEY as MENU_HIDE_KEY } from '../components/menuHide'
 import { chooseLanguage, currentLanguage, LANGUAGES, t, type Lang } from '../i18n'
-import { chooseLook, chooseTvSize, savedLook, tvSizeOn, type Look } from '../neu/look'
+import { bridgeOn, bridgePosters, chooseBridgePosters, chooseLook, chooseTvSize, savedLook, tvSizeOn, type BridgePosters, type Look } from '../neu/look'
 import { chooseMenuMode, menuMode, type MenuMode } from '../onemenu/menuMode'
 import { YOUR_SETTINGS } from '../onemenu/broadcastNav'
 import { settingsGroupsFor } from '../settingsNav'
@@ -40,6 +40,7 @@ export default function YourSettings() {
   const [hide, setHide] = useState(menuHideSeconds)
   const [theme, setTheme] = useState(savedTheme)
   const [tv, setTv] = useState(tvSizeOn)
+  const [posters, setPosters] = useState<BridgePosters>(bridgePosters)
   const [help, setHelp] = useState<{ title: string; text: string }>({ title: t('The menu'), text: t('Try each one, then press Left at the edge of any page. With a mouse it also follows the next setting.') })
   const say = (title: string, text: string) => () => setHelp({ title, text })
 
@@ -92,6 +93,24 @@ export default function YourSettings() {
           onChoose={(l: Look) => chooseLook(l)}
           onFocus={say(t('Look'), t('Broadcast is made for a TV remote as well as a mouse; Bridge is Broadcast dressed as a starship’s console. Classic and Neu stay for computers. Switching reloads the page.'))}
         />
+        {bridgeOn() && (
+          <ChoiceRow
+            label={t('Posters')}
+            choices={[
+              { id: 'block', label: t('Console block') },
+              { id: 'screen', label: t('Viewscreen') },
+              { id: 'readout', label: t('Readout') },
+              { id: 'frame', label: t('Elbow frame') },
+              { id: 'plain', label: t('Plain') },
+            ]}
+            value={posters}
+            onChoose={(p) => {
+              setPosters(p)
+              chooseBridgePosters(p)
+            }}
+            onFocus={say(t('Posters'), t('How Bridge frames a poster: a console block under it, a viewscreen frame, a readout with a big number, an elbow round it, or plain. The top of Home and a title’s page always get the elbow.'))}
+          />
+        )}
         <ChoiceRow
           label={t('Light or dark')}
           choices={[

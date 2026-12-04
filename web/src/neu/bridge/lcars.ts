@@ -111,3 +111,18 @@ export function shortBytes(bytes: number): string {
 export function readout(n: number, width = 3): string {
   return String(Math.max(0, Math.floor(n))).padStart(width, '0')
 }
+
+/**
+ * The big number on a poster's readout: how far along it is, else its rating
+ * out of 100, else its year (from a meta line such as "2018" or "2018 · 2h").
+ * Empty when there is none; the console then shows the card's place instead.
+ */
+export function posterReadout(progressPct?: number, rating?: number, meta?: unknown): string {
+  if (progressPct !== undefined && Number.isFinite(progressPct)) return String(Math.max(0, Math.min(100, Math.round(progressPct))))
+  if (rating && Number.isFinite(rating) && rating > 0) return String(Math.round(rating * 10))
+  if (typeof meta === 'string') {
+    const year = /\b(1[89]|20)\d{2}\b/.exec(meta)
+    if (year) return year[0]
+  }
+  return ''
+}

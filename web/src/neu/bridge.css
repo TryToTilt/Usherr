@@ -738,6 +738,423 @@
 :root[data-look='broadcast'][data-skin='bridge'][data-bridge-sweep] .content > * { animation: bridge-reveal 420ms 1 both; }
 :root[data-look='broadcast'][data-skin='bridge'][data-bridge-sweep] .topbar .top-title { animation: bridge-title 520ms 1 both; }
 
+/* ==========================================================================
+   OBJECTS: posters, tabs, buttons and tags drawn as console parts
+   Posters take their colour from their kind and one of four frames, picked in
+   Your settings (data-bridge-posters, set by neu/bridge.ts): a console block
+   under the art (the default), a viewscreen, a readout, an elbow; or plain.
+   The hero spots always get the elbow.
+   ========================================================================== */
+
+/* each kind its colour, and the word its frame prints */
+:root[data-look='broadcast'][data-skin='bridge'] .pcard { --l-k: var(--l-lilac); --l-kn: 'Title'; }
+/* cards count along their row, whether they sit in it directly or each in a wrapper */
+:root[data-look='broadcast'][data-skin='bridge'] .pcard:not(:only-child),
+:root[data-look='broadcast'][data-skin='bridge'] :has(> .pcard:only-child) { counter-increment: lcars-card; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard.kind-movie { --l-k: var(--l-orange); --l-kn: 'Film'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard.kind-tv { --l-k: var(--l-blue); --l-kn: 'Series'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard.kind-music { --l-k: var(--l-lilac); --l-kn: 'Music'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard.kind-book { --l-k: var(--l-sky); --l-kn: 'Book'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard.kind-audiobook { --l-k: var(--l-tan); --l-kn: 'Audio'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard:not(:only-child):nth-child(5n + 1),
+:root[data-look='broadcast'][data-skin='bridge'] :has(> .pcard:only-child):nth-child(5n + 1) { --l-code: '1965'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard:not(:only-child):nth-child(5n + 2),
+:root[data-look='broadcast'][data-skin='bridge'] :has(> .pcard:only-child):nth-child(5n + 2) { --l-code: '0066'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard:not(:only-child):nth-child(5n + 3),
+:root[data-look='broadcast'][data-skin='bridge'] :has(> .pcard:only-child):nth-child(5n + 3) { --l-code: '4711'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard:not(:only-child):nth-child(5n + 4),
+:root[data-look='broadcast'][data-skin='bridge'] :has(> .pcard:only-child):nth-child(5n + 4) { --l-code: '2187'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard:not(:only-child):nth-child(5n + 5),
+:root[data-look='broadcast'][data-skin='bridge'] :has(> .pcard:only-child):nth-child(5n + 5) { --l-code: '0042'; }
+
+/* the art is square-cornered in every frame but plain */
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-art,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-art img,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-art .pcard-link,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-art > .poster-fallback { border-radius: 0 !important; }
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']):not([data-bridge-posters='frame']) .pcard { border-radius: 0 !important; }
+/* the frames draw with these; the other looks' ticket and TV-set parts are cleared first */
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard::before,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard::after,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-body::before {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  width: auto;
+  height: auto;
+  right: auto;
+  transform: none;
+  transition: none;
+}
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-title {
+  font-family: var(--l-font) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em !important;
+  font-weight: 600 !important;
+  line-height: 1.05;
+}
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-meta,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-genres,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-body small {
+  font-family: var(--l-font) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.78rem;
+}
+
+/* C · Console block: a block in the kind's colour under the art, a code at its
+   top left and the name at its bottom right, as on the console's left column */
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-body {
+  position: relative;
+  margin-top: var(--l-gap);
+  min-height: 64px;
+  padding: 18px 10px 5px !important;
+  background: var(--l-k) !important;
+  color: #000 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 1px;
+  text-align: right !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-body::before {
+  content: counter(lcars-card, decimal-leading-zero) '-' var(--l-code, '0') !important;
+  display: block !important;
+  position: absolute;
+  top: 4px;
+  left: 10px;
+  font-family: var(--l-font);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: #000;
+  opacity: 0.7;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-title { color: #000 !important; font-size: 1.05rem; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-meta,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-genres,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-body small { color: rgba(0, 0, 0, 0.72) !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard.pcard-current .pcard-body { background: var(--l-gold) !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard:hover .pcard-body { filter: brightness(1.15); }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-progress { align-self: stretch; }
+
+/* A · Viewscreen: a header bar with end caps and the kind's word, a thin frame */
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard { position: relative; padding-top: 26px !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  box-sizing: border-box;
+  border-left: 12px solid var(--l-k);
+  border-right: 12px solid var(--l-k);
+  border-radius: 10px;
+  background: linear-gradient(var(--l-k), var(--l-k)) left 4px center / calc(100% - 8px) 8px no-repeat;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard::after {
+  content: var(--l-kn) !important;
+  display: block !important;
+  position: absolute;
+  top: 0;
+  left: 16px;
+  height: 20px;
+  padding: 0 6px;
+  background: #000;
+  color: var(--l-k);
+  font-family: var(--l-font);
+  font-weight: 600;
+  font-size: 0.82rem;
+  line-height: 20px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard .pcard-art { border: 2px solid var(--l-k) !important; padding: 5px !important; background: #000 !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard .pcard-body { text-align: right !important; align-items: flex-end; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard .pcard-title { color: var(--l-peach) !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard .pcard-meta,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard .pcard-genres { color: var(--l-sky) !important; }
+
+/* B · Readout: a bracket beside the art, and under it a big number (how far
+   along, the rating, or the year) with the name in a pill */
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-art {
+  border-left: 14px solid var(--l-k) !important;
+  border-radius: 14px 0 0 14px !important;
+  padding-left: 5px !important;
+  background: #000 !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-body {
+  position: relative;
+  margin-top: 6px;
+  min-height: 48px;
+  padding: 4px 14px 5px 62px !important;
+  background: linear-gradient(90deg, transparent 0 57px, var(--l-k) 57px) !important;
+  border-radius: 0 24px 24px 0 !important;
+  color: #000 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: right !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-body::before {
+  content: attr(data-l-num) !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 53px;
+  box-sizing: border-box;
+  padding-right: 4px;
+  border-left: 10px solid var(--l-k);
+  border-radius: 24px 0 0 24px;
+  font-family: var(--l-font);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--l-k);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-body:not([data-l-num])::before { content: counter(lcars-card, decimal-leading-zero) !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-title { color: #000 !important; font-size: 0.95rem; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-meta,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-genres,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-body small { color: rgba(0, 0, 0, 0.72) !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-progress { align-self: stretch; }
+
+/* D · Elbow frame: the card sits in an elbow of its kind's colour, the word in the bar */
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='frame'] .pcard {
+  position: relative;
+  border: 0 solid var(--l-k) !important;
+  border-width: 20px 0 10px 24px !important;
+  border-radius: 34px 0 0 24px !important;
+  padding: 6px 0 6px 6px !important;
+  background: #000 !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='frame'] .pcard::after {
+  content: var(--l-kn) !important;
+  display: block !important;
+  position: absolute;
+  top: -20px;
+  right: 6px;
+  height: 20px;
+  line-height: 20px;
+  color: #000;
+  font-family: var(--l-font);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='frame'] .pcard::before {
+  content: counter(lcars-card, decimal-leading-zero) !important;
+  display: block !important;
+  position: absolute;
+  left: -22px;
+  bottom: 2px;
+  font-family: var(--l-font);
+  font-size: 0.65rem;
+  color: #000;
+  opacity: 0.75;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='frame'] .pcard .pcard-body { text-align: right !important; align-items: flex-end; padding-right: 4px !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='frame'] .pcard .pcard-title { color: var(--l-peach) !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='frame'] .pcard .pcard-meta,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='frame'] .pcard .pcard-genres { color: var(--l-sky) !important; }
+
+/* progress on a coloured block: a dark groove, a black fill */
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-progress .bar,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-progress .bar { background: rgba(0, 0, 0, 0.3) !important; border-radius: 0 !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-progress .bar > span,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-progress .bar > span { background: #000 !important; border-radius: 0 !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-progress small,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-progress small { color: #000 !important; }
+
+/* ---- The hero spots: always the elbow ---------------------------------------- */
+:root[data-look='broadcast'][data-skin='bridge'] .bh-hero,
+:root[data-look='broadcast'][data-skin='bridge'] .fp-broadcast .title-hero {
+  --l-k: var(--l-orange);
+  border: 0 solid var(--l-k) !important;
+  border-width: 28px 0 14px 40px !important;
+  border-radius: 64px 0 0 52px !important;
+  background: #000 !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .fp-broadcast .title-hero:not(.kind-movie) { --l-k: var(--l-blue); }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-hero .bh-eyebrow {
+  align-self: flex-start;
+  background: var(--l-k);
+  color: #000;
+  font-family: var(--l-font);
+  letter-spacing: 0.1em;
+  padding: 2px 14px 1px 18px;
+  border-radius: 999px 0 0 999px;
+}
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .fp-broadcast .title-poster,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .fp-broadcast .title-poster img { border-radius: 0 !important; }
+@media (max-width: 700px) {
+  :root[data-look='broadcast'][data-skin='bridge'] .bh-hero,
+  :root[data-look='broadcast'][data-skin='bridge'] .fp-broadcast .title-hero { border-width: 18px 0 10px 22px !important; border-radius: 40px 0 0 32px !important; }
+}
+
+/* ---- Tabs and choices in a row: one joined bar --------------------------------
+   Coloured blocks with black gaps, words at the bottom right, a rounded cap at
+   the start and a filler block to end it. The chosen one is orange, with a light. */
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--l-gap) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button) {
+  --l-c: var(--l-violet);
+  position: relative;
+  min-height: 40px;
+  min-width: 56px;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0 12px 4px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--l-c) !important;
+  color: #000 !important;
+  font-family: var(--l-font);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):nth-child(6n + 1) { --l-c: var(--l-blue); }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):nth-child(6n + 2) { --l-c: var(--l-sky); }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):nth-child(6n + 3) { --l-c: var(--l-lilac); }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):nth-child(6n + 4) { --l-c: var(--l-peach); }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):nth-child(6n + 5) { --l-c: var(--l-tan); }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):nth-child(6n + 6) { --l-c: var(--l-almond); }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):first-child { border-radius: 20px 0 0 20px !important; padding-left: 22px !important; }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button) :is(svg, span, small) { color: #000 !important; }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a.active, button.active, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) { --l-c: var(--l-orange); }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a.active, button.active, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true'])::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #000;
+}
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a.active, button.active, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']):first-child::before { left: 14px; }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg)::after {
+  content: '' !important;
+  display: block !important;
+  flex: none;
+  width: 26px;
+  min-height: 40px;
+  background: var(--l-mauve);
+  border-radius: 0 20px 20px 0;
+}
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):focus-visible { --l-c: var(--l-gold); outline: 2px solid #fff !important; outline-offset: 1px; }
+
+/* ---- Big buttons: console buttons, a code above, the name at the bottom right */
+:root[data-look='broadcast'][data-skin='bridge'] :is(.bh-hero-btns, .title-actions, .bc-title-actions) > :is(a, button) {
+  position: relative;
+  min-height: 52px !important;
+  align-items: flex-end !important;
+  justify-content: flex-end !important;
+  padding: 16px 22px 6px !important;
+  border-radius: 26px !important;
+  font-family: var(--l-font) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] :is(.bh-hero-btns, .title-actions, .bc-title-actions) > :is(a, button):not(.primary):not(.btn-primary) { border-radius: 26px 0 0 26px !important; }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.bh-hero-btns, .title-actions, .bc-title-actions) > :is(a, button)::before {
+  content: var(--l-bc, '01-5735');
+  position: absolute;
+  top: 4px;
+  right: 22px;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  opacity: 0.7;
+}
+:root[data-look='broadcast'][data-skin='bridge'] :is(.bh-hero-btns, .title-actions, .bc-title-actions) > :is(a, button):nth-child(2) { --l-bc: '02-0019'; }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.bh-hero-btns, .title-actions, .bc-title-actions) > :is(a, button):nth-child(3) { --l-bc: '03-4471'; }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.bh-hero-btns, .title-actions, .bc-title-actions) > :is(a, button):nth-child(4) { --l-bc: '04-0001'; }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.bh-hero-btns, .title-actions, .bc-title-actions) > :is(a, button):nth-child(n + 5) { --l-bc: '05-1701'; }
+
+/* ---- Status tags on posters: a cap, the state, a short code ------------------- */
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill {
+  --l-t: var(--l-sky);
+  --l-tc: '';
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0 !important;
+  height: 20px;
+  padding: 0 0 0 18px !important;
+  border-radius: 10px 0 0 10px !important;
+  background: linear-gradient(90deg, var(--l-t) 0 10px, #000 10px 13px, var(--l-t) 13px) !important;
+  color: #000 !important;
+  font-family: var(--l-font) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 20px;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill svg { display: none; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill::after {
+  content: var(--l-tc);
+  margin-left: 6px;
+  padding: 0 5px;
+  height: 100%;
+  background: #000;
+  color: var(--l-t);
+  border: 1px solid var(--l-t);
+  box-sizing: border-box;
+  line-height: 18px;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-downloaded) { --l-t: var(--b-ok); --l-tc: 'IN'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-downloading) { --l-t: var(--l-gold); --l-tc: 'DL'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-paused, .pill-partial) { --l-t: var(--l-tan); --l-tc: 'HLD'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-partial) { --l-tc: 'PRT'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-searching) { --l-t: var(--l-gold); --l-tc: 'SRC'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-pending) { --l-t: var(--l-violet); --l-tc: 'Q'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-added, .pill-details) { --l-t: var(--l-sky); --l-tc: 'OFF'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-details) { --l-tc: 'SYN'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-failed, .pill-nodetails) { --l-t: var(--l-red); --l-tc: 'ERR'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-streams) { --l-t: var(--l-blue); --l-tc: 'NET'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill.pill-downloading::after { animation: bridge-blink 1s infinite; }
+
+/* ---- Section titles: cap · title · bar · cap ---------------------------------- */
+:root[data-look='broadcast'][data-skin='bridge'] .bh-section { --l-h: var(--l-orange); }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-section:nth-of-type(4n + 2) { --l-h: var(--l-blue); }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-section:nth-of-type(4n + 3) { --l-h: var(--l-lilac); }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-section:nth-of-type(4n + 4) { --l-h: var(--l-sky); }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head { align-items: center !important; min-height: 30px; padding: 0 20px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head::before {
+  height: 100% !important;
+  border-radius: 15px !important;
+  background:
+    linear-gradient(var(--l-h), var(--l-h)) left 20px center / calc(100% - 40px) 12px no-repeat,
+    linear-gradient(90deg, var(--l-h) 0 16px, transparent 16px calc(100% - 16px), var(--l-h) calc(100% - 16px)) !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head > h2 { color: var(--l-h) !important; margin-left: 4px !important; padding: 0 10px; font-size: 1.6rem !important; line-height: 30px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head > a,
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head > button { margin-right: 4px !important; color: var(--l-h) !important; font-family: var(--l-font); text-transform: uppercase; letter-spacing: 0.06em; }
+
 /* ---- Still: the Motion switch is off, or the system asks for less motion -- */
 :root[data-look='broadcast'][data-skin='bridge'][data-bridge-still] *,
 :root[data-look='broadcast'][data-skin='bridge'][data-bridge-still] *::before,

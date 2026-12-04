@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { blockCode, cascade, readout, revealDelays, shortBytes, stardate } from './lcars.ts'
+import { blockCode, cascade, posterReadout, readout, revealDelays, shortBytes, stardate } from './lcars.ts'
 
 // a repeatable random source
 function seq(seed = 1) {
@@ -53,4 +53,12 @@ test('readouts and sizes print like the console', () => {
   assert.equal(shortBytes(2.1 * 1024 ** 4), '2.1 TB')
   assert.equal(shortBytes(640 * 1024 ** 3), '640 GB')
   assert.equal(shortBytes(0), '0 GB')
+})
+
+test('a poster readout is the progress, else the rating out of 100, else the year', () => {
+  assert.equal(posterReadout(42.4, 7.9, '2018'), '42')
+  assert.equal(posterReadout(undefined, 7.94, '2018'), '79')
+  assert.equal(posterReadout(undefined, undefined, '2018 · 2h 14m'), '2018')
+  assert.equal(posterReadout(undefined, 0, 'S02 · 23 min left'), '')
+  assert.equal(posterReadout(), '')
 })
