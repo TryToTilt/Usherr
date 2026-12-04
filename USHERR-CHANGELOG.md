@@ -3,7 +3,13 @@
 Usherr's own releases. Each one is built on a Mediarium release by rdborg,
 whose changes are in [CHANGELOG.md](CHANGELOG.md).
 
-## [Unreleased]
+## [2.66.0] - 2026-12-03
+
+### Added
+
+- **Bridge**, a new look: Broadcast dressed as a starship's console, in the spirit of the LCARS-style fan dashboards. The menu is a column of coloured blocks joined to the top bar by an elbow, buttons are pills, headings are tall and narrow (Antonio), and cards have a coloured bar down their left side. It keeps Broadcast's layout and remote keys, works upright or on its side, and its styles and font are only fetched in a browser that picks it. Pick it under **You › Your settings › Look**.
+- **Bridge's console deck**: above the top bar, joined to the menu by elbows as on the show's screens. The time with a blinking colon and the stardate; a data cascade whose rows light up one by one, with your server's real counts among the numbers; readouts for downloads, library, wanted and free space that flash when they change; a scanner while something downloads; a scrolling access log of what was added and what's coming; and a blinking red alert when Usherr has a problem. Motion moves in hard steps, as on the show. Switches for console chirps (made in the browser, off at first), for motion (also off with the system's reduced-motion setting) and for a compact deck. Bridge also has the screen-accurate TNG colours now, codes on the menu's blocks, and section titles set in bars.
+- **Bridge's posters and pills**: posters are console objects in their kind's colour. A Console block under the picture with a code and the name (the default), or pick Viewscreen, Readout (a big number: progress, rating or year), Elbow frame or Plain under **You › Your settings › Posters**. The top of Home and a title's page sit in an elbow. Tabs and choices are one joined bar of coloured blocks with the chosen one lit, the big buttons carry codes with their names at the bottom right, status tags have a cap and a short code (IN, DL, ERR...), and section titles are cap, title, bar, cap.
 
 ## [2.65.0] - 2026-11-26
 

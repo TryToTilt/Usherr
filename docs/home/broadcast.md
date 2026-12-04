@@ -164,7 +164,30 @@ Right (the look and the language switch when you press OK):
 
 - **The menu** (Always open, Icons, Hidden) and how fast it slides away with a
   mouse.
-- **Look**: Broadcast, Usherr Neu, Neu with the new layout, or Usherr Classic.
+- **Look**: Broadcast, Bridge, Usherr Neu, Neu with the new layout, or Usherr Classic.
+  **Bridge** is Broadcast dressed as a starship's console: black, with the
+  menu as a column of coloured blocks joined by elbows to a console deck
+  above the top bar, round buttons and tall, narrow letters. The deck keeps
+  the time and the stardate, a cascade of numbers with your server's own
+  readings in it, readouts for downloads, the library, what's wanted and free
+  space (tap one to open its page), an access log of what was added and
+  what's coming, a scanner that runs while something downloads, and a red
+  alert when Usherr has a problem. Its switches: **Audio** (console chirps
+  on every press, off at first), **Motion** (everything stands still; a
+  system setting for less motion does the same) and **Compact** (a slimmer
+  deck). Everything else works as in Broadcast, the remote included. It is
+  dark only, and made for a tablet on the wall or the table, upright or on
+  its side. Bridge is a fan-made look in the spirit of LCARS; Star Trek and
+  LCARS are trademarks of CBS Studios, which has nothing to do with Usherr.
+- **Posters** (Bridge only): how a poster is framed, in its kind's colour
+  (films orange, shows blue, music mauve, books violet). **Console block**
+  (the first choice) puts a block under the picture with a code at the top
+  and the name at the bottom right; **Viewscreen** a header bar and a thin
+  frame; **Readout** a bracket beside it and a big number under it (how far
+  along, the rating or the year); **Elbow frame** an elbow round the card;
+  **Plain** Broadcast's own. The top of Home and a title's page always get
+  the elbow. Status tags, tabs and big buttons are console parts in every
+  choice.
 - **Light or dark**. Broadcast is made dark first, for a TV in a dim room;
   there's a light version too.
 - **Text size**: Regular or TV (everything bigger, for the sofa; a

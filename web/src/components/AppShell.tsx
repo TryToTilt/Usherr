@@ -5,7 +5,7 @@ import { MENU_HIDE_EVENT, menuHideSeconds } from './menuHide' // Usherr: how soo
 import { useMoreBelow } from './useMoreBelow'
 import { usePauseWhileScrolling } from './usePauseWhileScrolling'
 import { MiniPlayer, MusicPlayerProvider } from './MusicPlayer'
-import { Fragment, useCallback, useEffect, useRef, useState, Suspense } from 'react'
+import { Fragment, lazy, useCallback, useEffect, useRef, useState, Suspense } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { scrollToTop } from '../scrollTop'
 import { api, isAdmin, type AppLink, type WatchLink } from '../api'
@@ -48,6 +48,10 @@ import UpdateNotice from './UpdateNotice'
 import { t, tc } from '../i18n'
 import { useGuideShortcut } from '../guide/shortcut.ts'
 import AmbientBackdrop from './AmbientBackdrop'
+import { bridgeOn } from '../neu/look' // Usherr Bridge
+
+// Usherr Bridge: the console deck above the top bar, fetched only in the Bridge look.
+const BridgeDeck = lazy(() => import('../neu/bridge/BridgeDeck'))
 import SideStack from '../home/SideStack' // Usherr: your stack, under Settings
 import { lobbyOn } from '../neu/look' // Usherr: the new layout
 import { LobbyNav, LobbyTabs, useServerNeeds } from './LobbyNav'
@@ -829,6 +833,11 @@ function Shell() {
       </nav>
       <div className="main-area">
         <AmbientBackdrop />
+        {bridgeOn() && (
+          <Suspense fallback={null}>
+            <BridgeDeck />
+          </Suspense>
+        )}
         <header className="topbar">
           <button ref={menuButton} className="menu-button" aria-controls="main-menu" onClick={() => setMenuOpen((o) => !o)} aria-label={t('Open menu')} aria-expanded={menuOpen || pinned}>
             <Icon name="menu" size={20} />

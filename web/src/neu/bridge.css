@@ -1,0 +1,1166 @@
+/* Usherr Bridge: Broadcast dressed as a starship's console, in the spirit of the
+   LCARS-style fan dashboards. Broadcast does all the work underneath (layout,
+   remote keys, focus, every page); this file only changes how it looks:
+
+   - black, with colour in bars and blocks instead of panels;
+   - the menu is a column of coloured blocks, joined to the top bar by an elbow;
+   - buttons are pills with dark words; headings tall, narrow and upper-case;
+   - cards are framed by a coloured bar down their left side.
+
+   Everything is behind data-skin="bridge" on <html> (neu/look.ts, set before the
+   first paint by main.tsx), always together with data-look="broadcast", so
+   Broadcast, Neu and Classic stay exactly as they are. It is loaded on demand
+   (neu/bridge.ts), which can land before broadcast.css, so every rule names
+   data-look as well as data-skin to win over Broadcast's whatever the order. Bridge is dark only: the light setting
+   keeps the dark console. Font: Antonio (OFL, via @fontsource/antonio). */
+
+/* ---- Tokens ----------------------------------------------------------------
+   Two :not()s lift these over Broadcast's dark and light tokens. */
+:root[data-look='broadcast'][data-skin='bridge']:not(#b):not(#c) {
+  /* the console's colours: the screen-accurate TNG set (as fans have measured
+     them off the show's panels), on true black. Named by role here. */
+  --l-orange: #ec943a; /* orange */
+  --l-gold: #faa41b; /* gold, the brightest: focus and live readings */
+  --l-peach: #fcc19f; /* almond creme */
+  --l-tan: #ea9c72; /* butterscotch */
+  --l-almond: #d29b7f; /* almond */
+  --l-sienna: #c47d69; /* subdued sienna */
+  --l-lilac: #c082a9; /* true mauve */
+  --l-mauve: #9d698a; /* dusty mauve */
+  --l-violet: #8a72a7; /* lilac */
+  --l-sky: #baa4e5; /* african violet */
+  --l-blue: #8899ff; /* bluey */
+  --l-red: #cf4f4f; /* red, for alerts only */
+  --l-pink: #c082a9;
+  --l-gap: 4px;
+  --l-bar: 12px;
+  --l-font: 'Antonio', 'Oswald', 'Arial Narrow', ui-sans-serif, sans-serif;
+
+  --b-base: #000000;
+  --l-black: #000000;
+  --b-panel: #000000;
+  --b-surface: #0a0a10;
+  --b-cell: #17131d;
+  --b-cell-hi: #261f30;
+  --b-line: #2a2233;
+  --b-line-hi: #4d3f5e;
+  --b-elevated: #120f18;
+  --b-focus: #faa41b;
+  --b-on-focus: #000000;
+  --b-selected: #ec943a;
+  --b-on-selected: #000000;
+  --b-ring: #ffffff;
+  --b-glow: #8899ff;
+  --b-ok: #9ccf7a;
+  --b-warn: #faa41b;
+  --b-error: #cf4f4f;
+  --b-text: #f6e6d8;
+  --b-dim: #baa4e5;
+  --b-faint: #8a72a7;
+  --b-link: #8899ff;
+  --b-primary: #ec943a;
+  --b-on-primary: #000000;
+  --b-scrim: rgba(0, 0, 0, 0.8);
+  --b-movie: #faa41b;
+  --b-tv: #8899ff;
+  --b-music: #c082a9;
+  --b-book: #baa4e5;
+  --b-audiobook: #ea9c72;
+  --b-comic: #9ccf7a;
+  --b-manga: #8a72a7;
+  --on-kind: #000000;
+
+  --font-display: var(--l-font);
+  color-scheme: dark;
+}
+
+/* ---- Words: headings, labels and buttons tall and narrow; reading stays Inter */
+:root[data-look='broadcast'][data-skin='bridge'] h1,
+:root[data-look='broadcast'][data-skin='bridge'] h2,
+:root[data-look='broadcast'][data-skin='bridge'] h3,
+:root[data-look='broadcast'][data-skin='bridge'] legend {
+  font-family: var(--l-font) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em !important;
+  font-weight: 600 !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] h1 { color: var(--l-orange); }
+:root[data-look='broadcast'][data-skin='bridge'] h2 { color: var(--l-peach); }
+:root[data-look='broadcast'][data-skin='bridge'] h3 { color: var(--l-lilac); }
+
+/* ---- Buttons: pills of colour with dark words ------------------------------- */
+:where(:root[data-look='broadcast'][data-skin='bridge']) button:is(button),
+:root[data-look='broadcast'][data-skin='bridge'] a.btn-link,
+:root[data-look='broadcast'][data-skin='bridge'] .btn,
+:root[data-look='broadcast'][data-skin='bridge'] .hero-pill {
+  font-family: var(--l-font);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  color: #000;
+  background: var(--l-violet);
+  border-radius: 999px;
+}
+:where(:root[data-look='broadcast'][data-skin='bridge']) button:is(button):hover:not(:disabled),
+:root[data-look='broadcast'][data-skin='bridge'] a.btn-link:hover,
+:root[data-look='broadcast'][data-skin='bridge'] .btn:hover { background: var(--l-blue); color: #000; }
+:root[data-look='broadcast'][data-skin='bridge'] button.primary,
+:root[data-look='broadcast'][data-skin='bridge'] .btn.primary,
+:root[data-look='broadcast'][data-skin='bridge'] .btn-primary { background: var(--l-orange) !important; color: #000 !important; }
+:root[data-look='broadcast'][data-skin='bridge'] button.danger,
+:root[data-look='broadcast'][data-skin='bridge'] button.danger-ghost { background: var(--l-red) !important; color: #000 !important; }
+:root[data-look='broadcast'][data-skin='bridge'] .icon-btn,
+:root[data-look='broadcast'][data-skin='bridge'] button.icon-btn { border-radius: 999px; }
+:root[data-look='broadcast'][data-skin='bridge'] button.link-btn,
+:root[data-look='broadcast'][data-skin='bridge'] .link-btn { background: transparent; color: var(--b-link); text-transform: none; letter-spacing: 0; font-family: var(--font-body); }
+
+/* choices in a row: a black strip of pills, the chosen one orange */
+:root[data-look='broadcast'][data-skin='bridge'] .seg,
+:root[data-look='broadcast'][data-skin='bridge'] .view-switch,
+:root[data-look='broadcast'][data-skin='bridge'] .tv-seg { background: #000; border: 0; border-radius: 999px; gap: var(--l-gap); padding: 0; }
+:root[data-look='broadcast'][data-skin='bridge'] .seg > button,
+:root[data-look='broadcast'][data-skin='bridge'] .seg > a,
+:root[data-look='broadcast'][data-skin='bridge'] .view-switch button,
+:root[data-look='broadcast'][data-skin='bridge'] .tv-seg > button { background: var(--b-cell); color: var(--b-dim); border-radius: 999px; }
+:root[data-look='broadcast'][data-skin='bridge'] .seg > button.active,
+:root[data-look='broadcast'][data-skin='bridge'] .seg > a.active,
+:root[data-look='broadcast'][data-skin='bridge'] .view-switch button.active,
+:root[data-look='broadcast'][data-skin='bridge'] .tv-seg > button.active,
+:root[data-look='broadcast'][data-skin='bridge'] .seg > [aria-checked='true'] { background: var(--l-orange) !important; color: #000 !important; }
+
+/* chips: small pills */
+:root[data-look='broadcast'][data-skin='bridge'] .chip,
+:root[data-look='broadcast'][data-skin='bridge'] .room-chip,
+:root[data-look='broadcast'][data-skin='bridge'] .link-pill {
+  border-radius: 999px !important;
+  font-family: var(--l-font);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .chip.active,
+:root[data-look='broadcast'][data-skin='bridge'] .room-chip.active { background: var(--l-orange) !important; color: #000 !important; border-color: transparent !important; }
+
+/* ---- Fields: a black well with a thin frame -------------------------------- */
+:root[data-look='broadcast'][data-skin='bridge'] input:not([type='checkbox']):not([type='radio']):not([type='range']),
+:root[data-look='broadcast'][data-skin='bridge'] select,
+:root[data-look='broadcast'][data-skin='bridge'] textarea { background: #000 !important; border-color: var(--b-line-hi) !important; border-radius: 10px !important; }
+
+/* ---- Cards: a coloured bar down the left, black inside --------------------- */
+:root[data-look='broadcast'][data-skin='bridge'] .card,
+:root[data-look='broadcast'][data-skin='bridge'] .tile,
+:root[data-look='broadcast'][data-skin='bridge'] .stat-card,
+:root[data-look='broadcast'][data-skin='bridge'] .mod-card,
+:root[data-look='broadcast'][data-skin='bridge'] .module-card,
+:root[data-look='broadcast'][data-skin='bridge'] .info-card,
+:root[data-look='broadcast'][data-skin='bridge'] .service-card,
+:root[data-look='broadcast'][data-skin='bridge'] .connected-card,
+:root[data-look='broadcast'][data-skin='bridge'] .account-card,
+:root[data-look='broadcast'][data-skin='bridge'] .indexer-card,
+:root[data-look='broadcast'][data-skin='bridge'] .client-card,
+:root[data-look='broadcast'][data-skin='bridge'] .ncard,
+:root[data-look='broadcast'][data-skin='bridge'] .empty-state,
+:root[data-look='broadcast'][data-skin='bridge'] .hero-server,
+:root[data-look='broadcast'][data-skin='bridge'] .cinema-panel,
+:root[data-look='broadcast'][data-skin='bridge'] .side-stack,
+:root[data-look='broadcast'][data-skin='bridge'] .taste-start,
+:root[data-look='broadcast'][data-skin='bridge'] .complete-teaser,
+:root[data-look='broadcast'][data-skin='bridge'] .recipes-bar,
+:root[data-look='broadcast'][data-skin='bridge'] fieldset.group {
+  background: var(--b-surface) !important;
+  border: 0 !important;
+  border-left: var(--l-bar) solid var(--l-lilac) !important;
+  border-radius: 24px 6px 6px 24px !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .stat-card,
+:root[data-look='broadcast'][data-skin='bridge'] .service-card,
+:root[data-look='broadcast'][data-skin='bridge'] .client-card { border-left-color: var(--l-sky) !important; }
+:root[data-look='broadcast'][data-skin='bridge'] .empty-state,
+:root[data-look='broadcast'][data-skin='bridge'] .complete-teaser { border-left-color: var(--l-tan) !important; }
+:root[data-look='broadcast'][data-skin='bridge'] fieldset.group { border-left-color: var(--l-violet) !important; }
+
+/* pop-ups: framed in orange */
+:root[data-look='broadcast'][data-skin='bridge'] .menu-pop,
+:root[data-look='broadcast'][data-skin='bridge'] .dropdown-list,
+:root[data-look='broadcast'][data-skin='bridge'] dialog,
+:root[data-look='broadcast'][data-skin='bridge'] .modal,
+:root[data-look='broadcast'][data-skin='bridge'] .sheet {
+  background: #000 !important;
+  border: 2px solid var(--l-orange) !important;
+}
+
+/* progress: a black groove with an orange fill */
+:root[data-look='broadcast'][data-skin='bridge'] progress { accent-color: var(--l-orange); }
+:root[data-look='broadcast'][data-skin='bridge'] progress::-webkit-progress-value { background: var(--l-orange) !important; }
+:root[data-look='broadcast'][data-skin='bridge'] progress::-moz-progress-bar { background: var(--l-orange) !important; }
+
+/* ---- The menu: a column of coloured blocks ---------------------------------- */
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar {
+  background: #000 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  gap: var(--l-gap);
+}
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .side-scroll { padding: 0 !important; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav { gap: var(--l-gap) !important; padding: 0 !important; }
+
+/* the elbow: the top block, its inner corner cut round, joined to the top bar's bar */
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .brand {
+  margin: 0 0 var(--l-gap) !important;
+  padding: 0 !important;
+  min-height: 72px;
+  border-radius: 40px 0 0 0;
+  background: radial-gradient(ellipse 28px 60px at 100% 100%, #000 98%, var(--l-orange) 100%) !important;
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .brand { gap: 8px; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .brand img.brand-mark { margin: 26px 0 0 14px; border-radius: 50% !important; flex: none; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .brand .brand-text { margin-top: 26px; line-height: 28px; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .brand .brand-name { font-size: 1.35rem !important; letter-spacing: 0.08em !important; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .brand .brand-name { color: #000 !important; font-family: var(--l-font) !important; text-transform: uppercase; }
+
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar a,
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-sub-btn {
+  --l-c: var(--l-lilac);
+  background: var(--l-c) !important;
+  color: #000 !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  min-height: 44px;
+  font-family: var(--l-font);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding-bottom: 4px !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(7n + 1) { --l-c: var(--l-lilac); }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(7n + 2) { --l-c: var(--l-blue); }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(7n + 3) { --l-c: var(--l-peach); }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(7n + 4) { --l-c: var(--l-violet); }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(7n + 5) { --l-c: var(--l-tan); }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(7n + 6) { --l-c: var(--l-sky); }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(7n + 7) { --l-c: var(--l-pink); }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar a:hover { filter: brightness(1.15); }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar a.active,
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar a.parent-open { --l-c: var(--l-orange); }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar a .nav-ico,
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar a .nav-label { color: #000 !important; }
+/* with labels: the icon on the left, the name at the bottom right, as on the console */
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar a .nav-label { flex: 1 1 auto; text-align: right; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar a .nav-chev { order: 3; opacity: 0.6; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .nav-count { background: #000 !important; color: var(--l-c) !important; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-sub a,
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .subnav a { --l-c: var(--b-cell); color: var(--b-dim) !important; min-height: 36px; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-sub a .nav-ico,
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-sub a .nav-label { color: inherit !important; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-sub a.active { --l-c: var(--l-gold); color: #000 !important; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-head { color: var(--l-orange) !important; font-family: var(--l-font); text-transform: uppercase; letter-spacing: 0.08em; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-rule { border-color: transparent !important; height: var(--l-gap); margin: 0 !important; }
+/* the column runs on to the bottom and ends round */
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .side-scroll::after {
+  content: '';
+  display: block;
+  flex: 1 1 auto;
+  min-height: 48px;
+  margin-top: var(--l-gap);
+  background: var(--l-violet);
+  border-radius: 0 0 0 40px;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .side-scroll { display: flex; flex-direction: column; }
+
+/* ---- The top bar: the elbow's arm runs along its top ------------------------- */
+:root[data-look='broadcast'][data-skin='bridge'] .topbar {
+  background: #000 !important;
+  border-top: var(--l-bar) solid var(--l-orange) !important;
+  margin: 0 !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  border-radius: 0 !important;
+  position: relative;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .topbar::after {
+  /* a few blocks at the right end of the arm, as on the console */
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--l-bar));
+  right: 0;
+  width: 180px;
+  height: var(--l-bar);
+  background: linear-gradient(90deg, #000 0 6px, var(--l-lilac) 6px 60px, #000 60px 66px, var(--l-red) 66px 96px, #000 96px 102px, var(--l-sky) 102px 100%);
+  border-radius: 0 999px 999px 0;
+  pointer-events: none;
+  display: block !important; /* Broadcast hides the top bar's decorations */
+}
+:root[data-look='broadcast'][data-skin='bridge'] .topbar h1,
+:root[data-look='broadcast'][data-skin='bridge'] .topbar .top-title,
+:root[data-look='broadcast'][data-skin='bridge'] .topbar .page-title { color: var(--l-orange) !important; font-size: 1.9rem; text-transform: uppercase; }
+:root[data-look='broadcast'][data-skin='bridge'] .side-tool,
+:root[data-look='broadcast'][data-skin='bridge'] .omni-switch,
+:root[data-look='broadcast'][data-skin='bridge'] .top-icon { border-radius: 999px !important; background: var(--l-violet) !important; color: #000 !important; }
+:root[data-look='broadcast'][data-skin='bridge'] .avatar { background: var(--l-gold) !important; color: #000 !important; }
+:root[data-look='broadcast'][data-skin='bridge'] .menu-button { background: var(--l-orange) !important; color: #000 !important; border-radius: 999px !important; }
+:root[data-look='broadcast'][data-skin='bridge'] .top-search,
+:root[data-look='broadcast'][data-skin='bridge'] .topbar form { border-radius: 999px !important; }
+
+/* without the menu column (a phone, a tablet held upright) the arm starts with an elbow of its own */
+@media (max-width: 900px) {
+  :root[data-look='broadcast'][data-skin='bridge'] .topbar {
+    border-top-left-radius: 24px !important;
+    padding-left: 36px !important;
+  }
+  :root[data-look='broadcast'][data-skin='bridge'] .topbar::before {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--l-bar));
+    left: 0;
+    width: 24px;
+    height: 56px;
+    border-top-left-radius: 24px;
+    background: radial-gradient(ellipse 12px 44px at 100% 100%, #000 98%, var(--l-orange) 100%);
+    pointer-events: none;
+    display: block !important;
+  }
+}
+
+/* ---- Focus: gold, for keys and the remote ------------------------------------- */
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar a:focus-visible { background: var(--l-gold) !important; outline-color: #fff !important; }
+
+/* ---- A phone: tabs along the bottom become coloured blocks -------------------- */
+:root[data-look='broadcast'][data-skin='bridge'] .one-tabs { background: #000 !important; border-top: var(--l-bar) solid var(--l-orange) !important; }
+:root[data-look='broadcast'][data-skin='bridge'] .one-tabs a { font-family: var(--l-font); text-transform: uppercase; letter-spacing: 0.05em; color: var(--l-peach) !important; }
+:root[data-look='broadcast'][data-skin='bridge'] .one-tabs a.active { color: var(--l-orange) !important; }
+
+/* words on a chosen (orange) chip are dark, counts too */
+:root[data-look='broadcast'][data-skin='bridge'] .chip.active *,
+:root[data-look='broadcast'][data-skin='bridge'] .room-chip.active * { color: #000 !important; }
+
+
+/* ==========================================================================
+   ALIVE: the deck, the split frame, codes and motion (bridge/BridgeDeck.tsx)
+   Motion follows the show's screens: colours and lights change in hard steps
+   (keyframes that jump, never ease), lights blink at 1, 2 and 3.5 seconds,
+   a press brightens to 115% and dims to 80%. Only the access log glides.
+   Everything stops for data-bridge-still (the deck's Motion switch) and for
+   the system's reduced-motion setting.
+   ========================================================================== */
+
+@property --l-fill-a {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #baa4e5;
+}
+
+@keyframes bridge-blink {
+  0%, 49.99% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+@keyframes bridge-idle-a {
+  0%, 49.99% { --l-fill-a: #baa4e5; }
+  50%, 79.99% { --l-fill-a: #ec943a; }
+  80%, 100% { --l-fill-a: #8899ff; }
+}
+@keyframes bridge-seg-cycle {
+  0%, 9.99% { background-color: #000; }
+  10%, 49.99% { background-color: #ea9c72; }
+  50%, 79.99% { background-color: #fcc19f; }
+  80%, 94.99% { background-color: #cf4f4f; }
+  95%, 100% { background-color: #000; }
+}
+@keyframes bridge-flash {
+  0%, 24.99% { color: #000; background-color: #faa41b; }
+  25%, 49.99% { color: #ffffff; background-color: transparent; }
+  50%, 100% { color: inherit; background-color: transparent; }
+}
+@keyframes bridge-scan {
+  0%, 12.49% { background-color: #faa41b; }
+  12.5%, 100% { background-color: #3b2f4a; }
+}
+@keyframes bridge-alert {
+  0%, 49.99% { background-color: #cf4f4f; color: #000; }
+  50%, 100% { background-color: #000; color: #cf4f4f; }
+}
+@keyframes bridge-alert-arm {
+  0%, 49.99% { border-bottom-color: #cf4f4f; }
+  50%, 100% { border-bottom-color: #ec943a; }
+}
+@keyframes bridge-ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes bridge-boot {
+  0%, 39.99% { opacity: 0; }
+  40%, 59.99% { opacity: 1; filter: brightness(1.6); }
+  60%, 100% { opacity: 1; filter: none; }
+}
+@keyframes bridge-reveal {
+  0%, 29.99% { opacity: 0; }
+  30%, 59.99% { opacity: 0.35; }
+  60%, 84.99% { opacity: 0.7; }
+  85%, 100% { opacity: 1; }
+}
+@keyframes bridge-title {
+  0%, 29.99% { color: #ffffff; }
+  30%, 64.99% { color: #faa41b; }
+  65%, 100% { color: #ec943a; }
+}
+
+/* ---- Presses: brighter under the pointer, dimmer while held ---------------- */
+:root[data-look='broadcast'][data-skin='bridge'] button:hover:not(:disabled),
+:root[data-look='broadcast'][data-skin='bridge'] a.btn-link:hover,
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar a:hover { filter: brightness(1.15); }
+:root[data-look='broadcast'][data-skin='bridge'] button:active:not(:disabled),
+:root[data-look='broadcast'][data-skin='bridge'] a.btn-link:active,
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar a:active,
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro:active { filter: brightness(0.8); }
+
+/* ---- The deck: the upper frame, above the top bar ------------------------- */
+:root[data-look='broadcast'][data-skin='bridge'] {
+  --bd-h: 150px;
+  --l-top: 78px;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-deck='min'] { --bd-h: 62px; }
+
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  height: var(--bd-h);
+  margin: 0 0 var(--l-gap);
+  padding: 10px 14px 8px 16px;
+  background: #000;
+  border-bottom: var(--l-bar) solid var(--l-orange);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(0, 1fr) 20px;
+  grid-template-areas: 'clock cascade readouts controls' 'clock log log controls';
+  column-gap: 16px;
+  row-gap: 6px;
+  font-family: var(--l-font);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--l-sky);
+  overflow: visible; /* the arm's blocks hang in the border */
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'clock log readouts controls';
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-alert] { animation: bridge-alert-arm 2s infinite; }
+
+/* the time, the date and the stardate */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-clock { grid-area: clock; display: flex; align-items: flex-end; gap: 14px; min-width: 0; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-time {
+  font-size: 76px;
+  line-height: 0.82;
+  font-weight: 700;
+  color: var(--l-orange);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bd-colon { animation: bridge-blink 2s infinite; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-when { display: flex; flex-direction: column; gap: 2px; line-height: 1.05; padding-bottom: 2px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-day { color: var(--l-gold); font-size: 1.05rem; font-weight: 600; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-date { color: var(--l-peach); font-size: 0.85rem; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-sd { color: var(--l-sky); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-time { font-size: 44px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-when { flex-direction: row; gap: 10px; align-items: baseline; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-date { display: none; }
+
+/* the data cascade: rows of numbers, lit one by one */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-cascade {
+  grid-area: cascade;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bd-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+  height: 1.1em;
+  overflow: hidden;
+  color: var(--l-violet);
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bd-row.off { visibility: hidden; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-row.lit { color: var(--l-sky); }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-row.lit .bd-cell.live { color: #fff; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-cell { text-align: right; flex: none; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-cell.dark { visibility: hidden; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-cell.live { color: var(--l-gold); }
+
+/* the readouts: a coloured bar, a small label, a big number */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-readouts {
+  grid-area: readouts;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(88px, auto));
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: 4px;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-readouts { grid-template-columns: repeat(3, auto); align-items: center; align-content: center; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 1px 8px 2px 10px;
+  border-left: 8px solid var(--l-c, var(--l-sky));
+  border-radius: 10px 0 0 10px;
+  background: #000;
+  color: var(--l-peach) !important;
+  text-decoration: none !important;
+  line-height: 1;
+  min-width: 0;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro.t-a { --l-c: var(--l-orange); }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro.t-b { --l-c: var(--l-blue); }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro.t-c { --l-c: var(--l-lilac); }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro.t-d { --l-c: var(--l-tan); }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro-label { font-size: 0.7rem; color: var(--l-sky); letter-spacing: 0.1em; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-ro-value { font-size: 1.45rem; font-weight: 600; color: var(--l-c); font-variant-numeric: tabular-nums; animation: bridge-flash 900ms 1; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-ro-value { font-size: 1.2rem; }
+
+/* the scanner: eight lights that run while something downloads */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-scan { grid-column: 1 / -1; display: flex; gap: 3px; height: 8px; padding-left: 18px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-scan { grid-column: auto; width: 90px; padding-left: 0; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-scan i { flex: 1; border-radius: 999px; background: #3b2f4a; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-busy] .bd-scan i { animation: bridge-scan 1.6s infinite; animation-delay: calc(var(--i) * 0.2s); }
+
+/* the alert: red, blinking, only when something needs looking at */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-alert {
+  order: -1;
+  height: 24px;
+  line-height: 20px;
+  border-radius: 999px 0 0 999px;
+  padding: 2px 12px;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-decoration: none !important;
+  animation: bridge-alert 1s infinite;
+}
+
+/* the switches: small pills down the right */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-controls { grid-area: controls; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-controls { flex-direction: row; align-items: center; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck .bd-toggle {
+  min-height: 0 !important;
+  height: 24px;
+  min-width: 82px;
+  padding: 0 12px 1px !important;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  border-radius: 999px 0 0 999px !important;
+  justify-content: flex-end;
+  align-items: flex-end;
+  display: flex;
+  background: var(--l-mauve) !important;
+  color: #000 !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck .bd-toggle.on { background: var(--l-orange) !important; }
+
+/* the access log: the one thing that glides */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log { grid-area: log; display: flex; align-items: center; gap: 8px; min-width: 0; height: 20px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log-head {
+  flex: none;
+  background: var(--l-sienna);
+  color: #000;
+  border-radius: 999px 0 0 999px;
+  padding: 0 10px 0 14px;
+  font-size: 0.72rem;
+  line-height: 20px;
+  letter-spacing: 0.12em;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log-window { flex: 1; min-width: 0; overflow: hidden; height: 20px; border-right: 10px solid var(--l-sienna); border-radius: 0 999px 999px 0; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log-track { display: flex; width: max-content; gap: 48px; animation: bridge-ticker calc(var(--n) * 7s) linear infinite; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log:hover .bd-log-track,
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log:focus-within .bd-log-track { animation-play-state: paused; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log-line { white-space: nowrap; color: var(--l-peach); font-size: 0.85rem; line-height: 20px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-log-line::before { content: '\25CF'; color: var(--l-orange); margin-right: 10px; font-size: 0.6rem; vertical-align: 2px; }
+
+/* the end of the deck's arm: a few blocks, one blinking, one changing colour */
+:root[data-look='broadcast'][data-skin='bridge'] .bd-arm { position: absolute; right: 0; bottom: calc(-1 * var(--l-bar)); height: var(--l-bar); display: flex; gap: 6px; padding-left: 6px; background: #000; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-arm i { display: block; height: 100%; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-arm .seg-1 { width: 54px; background: var(--l-sky); }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-arm .seg-2 { width: 28px; background: var(--l-red); animation: bridge-blink 3.5s infinite; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-arm .seg-3 { width: 70px; background: var(--l-tan); animation: bridge-seg-cycle 6.5s infinite; }
+:root[data-look='broadcast'][data-skin='bridge'] .bd-arm .seg-4 { width: 40px; background: var(--l-blue); border-radius: 0 999px 999px 0; }
+
+/* powering on: the deck's parts light up one after another, once */
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck > * { animation: bridge-boot 700ms 1 both; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck > :nth-child(2) { animation-delay: 120ms; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck > :nth-child(3) { animation-delay: 240ms; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck > :nth-child(4) { animation-delay: 360ms; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck > :nth-child(5) { animation-delay: 480ms; }
+:root[data-look='broadcast'][data-skin='bridge'] .bdeck > .bd-arm { animation: none; }
+
+/* ---- The split frame: the menu column joins the deck above and the top bar below */
+@media (min-width: 901px) {
+  /* an elbow is a straight column with a tight inner curve where it meets the bar:
+     colour, with a black notch cut out of its inner side (three layers make the
+     notch and its rounded corner) */
+  :root[data-look='broadcast'][data-skin='bridge'][data-bridge-deck] .sidebar .brand {
+    --l-notch: var(--l-ex, 28px);
+    --l-in: var(--l-r-in, 22px);
+    min-height: var(--bd-h) !important;
+    height: var(--bd-h);
+    margin-bottom: var(--l-gap) !important;
+    border-radius: 0 0 0 var(--l-r-out, 44px) !important;
+    background:
+      linear-gradient(#000, #000) right 0 top 0 / var(--l-notch) calc(var(--bd-h) - var(--l-bar) - var(--l-in)) no-repeat,
+      linear-gradient(#000, #000) right 0 top 0 / calc(var(--l-notch) - var(--l-in)) calc(var(--bd-h) - var(--l-bar)) no-repeat,
+      radial-gradient(circle at 100% 0, #000 70%, transparent 71%) right calc(var(--l-notch) - var(--l-in)) top calc(var(--bd-h) - var(--l-bar) - var(--l-in)) / var(--l-in) var(--l-in) no-repeat,
+      var(--l-orange) !important;
+  }
+  :root[data-look='broadcast'][data-skin='bridge'][data-bridge-deck] .topbar {
+    height: var(--l-top);
+    min-height: var(--l-top);
+    box-sizing: border-box;
+  }
+  :root[data-look='broadcast'][data-skin='bridge'][data-bridge-deck] .sidebar .side-scroll::before {
+    --l-notch: var(--l-ex, 28px);
+    --l-in: var(--l-r-in, 22px);
+    content: '';
+    display: block;
+    flex: none;
+    height: var(--l-top);
+    margin-bottom: var(--l-gap);
+    border-radius: var(--l-r-out, 44px) 0 0 0;
+    background:
+      linear-gradient(#000, #000) right 0 bottom 0 / var(--l-notch) calc(var(--l-top) - var(--l-bar) - var(--l-in)) no-repeat,
+      linear-gradient(#000, #000) right 0 bottom 0 / calc(var(--l-notch) - var(--l-in)) calc(var(--l-top) - var(--l-bar)) no-repeat,
+      radial-gradient(circle at 100% 100%, #000 70%, transparent 71%) right calc(var(--l-notch) - var(--l-in)) top var(--l-bar) / var(--l-in) var(--l-in) no-repeat,
+      var(--l-orange);
+  }
+  /* the open menu is a wide column: a wider curve */
+  :root[data-look='broadcast'][data-skin='bridge'] .app-shell:not(.mm-icons) .sidebar { --l-ex: 72px; --l-r-out: 110px; --l-r-in: 32px; }
+}
+
+/* without the menu column (a phone, a tablet upright) the deck draws its own elbow */
+@media (max-width: 900px) {
+  :root[data-look='broadcast'][data-skin='bridge'] .bdeck { padding-left: 40px; border-top-left-radius: 0; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bdeck::before {
+    /* a narrow column down the left, curving into the deck's arm */
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: calc(100% + var(--l-bar));
+    border-bottom-left-radius: 26px;
+    background:
+      linear-gradient(#000, #000) right 0 top 0 / 14px calc(100% - var(--l-bar) - 12px) no-repeat,
+      linear-gradient(#000, #000) right 0 top 0 / 2px calc(100% - var(--l-bar)) no-repeat,
+      radial-gradient(circle at 100% 0, #000 70%, transparent 71%) right 2px bottom var(--l-bar) / 12px 12px no-repeat,
+      var(--l-orange);
+  }
+}
+@media (max-width: 700px) {
+  :root[data-look='broadcast'][data-skin='bridge'] .bdeck { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'clock readouts controls' 'log log controls'; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bd-cascade { display: none; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bd-time { font-size: 56px; }
+}
+@media (max-width: 480px) {
+  :root[data-look='broadcast'][data-skin='bridge'] .bdeck,
+  :root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'clock controls' 'log log'; grid-template-rows: auto 20px; height: auto; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bd-readouts { display: none; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bdeck .bd-controls { flex-direction: row; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bdeck .bd-toggle { min-width: 0; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bd-time, :root[data-look='broadcast'][data-skin='bridge'] .bdeck[data-min] .bd-time { font-size: 40px; }
+  :root[data-look='broadcast'][data-skin='bridge'] .bd-when { display: none; }
+}
+
+/* ---- Codes on the menu's blocks: "03-4872", as on the console ------------- */
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav { counter-reset: lcars-block; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a { counter-increment: lcars-block; position: relative; }
+:root[data-look='broadcast'][data-skin='bridge'] .app-shell:not(.mm-icons) .sidebar .one-nav > a::after {
+  content: counter(lcars-block, decimal-leading-zero) '-' var(--l-code, '0');
+  display: block !important;
+  position: absolute;
+  top: 3px;
+  left: 8px;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: #000;
+  opacity: 0.7;
+  background: none !important;
+  width: auto !important;
+  height: auto !important;
+  box-shadow: none !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .app-shell:not(.mm-icons) .sidebar .one-nav > a .nav-ico { opacity: 0.85; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(1) { --l-code: '4872'; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(2) { --l-code: '262000'; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(3) { --l-code: '1701'; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(4) { --l-code: '0419'; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(5) { --l-code: '74656'; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(6) { --l-code: '3108'; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(7) { --l-code: '88'; }
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .one-nav > a:nth-of-type(8) { --l-code: '5150'; }
+
+/* the column below the menu: three idle blocks, the top one changing colour */
+:root[data-look='broadcast'][data-skin='bridge'] .sidebar .side-scroll::after {
+  background: linear-gradient(180deg, var(--l-fill-a) 0 54px, #000 54px 58px, var(--l-red) 58px 82px, #000 82px 86px, var(--l-violet) 86px) !important;
+  animation: bridge-idle-a 5.5s infinite;
+  min-height: 120px !important;
+}
+
+/* ---- Section headings sit in a bar, as titles do on the console ----------- */
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head { position: relative; isolation: isolate; }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 12px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--l-sienna) 0 24px, transparent 24px 30px, var(--l-mauve) 30px calc(100% - 30px), transparent calc(100% - 30px) calc(100% - 24px), var(--l-sienna) calc(100% - 24px));
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head > h2 { background: #000; padding: 0 12px; margin-left: 30px !important; }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head > a,
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head > button { background: #000 !important; padding-left: 12px !important; padding-right: 12px !important; margin-right: 30px; }
+
+/* ---- A new page: the content comes on in steps, the title flashes --------- */
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-sweep] .content > * { animation: bridge-reveal 420ms 1 both; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-sweep] .topbar .top-title { animation: bridge-title 520ms 1 both; }
+
+/* ==========================================================================
+   OBJECTS: posters, tabs, buttons and tags drawn as console parts
+   Posters take their colour from their kind and one of four frames, picked in
+   Your settings (data-bridge-posters, set by neu/bridge.ts): a console block
+   under the art (the default), a viewscreen, a readout, an elbow; or plain.
+   The hero spots always get the elbow.
+   ========================================================================== */
+
+/* each kind its colour, and the word its frame prints */
+:root[data-look='broadcast'][data-skin='bridge'] .pcard { --l-k: var(--l-lilac); --l-kn: 'Title'; }
+/* cards count along their row, whether they sit in it directly or each in a wrapper */
+:root[data-look='broadcast'][data-skin='bridge'] .pcard:not(:only-child),
+:root[data-look='broadcast'][data-skin='bridge'] :has(> .pcard:only-child) { counter-increment: lcars-card; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard.kind-movie { --l-k: var(--l-orange); --l-kn: 'Film'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard.kind-tv { --l-k: var(--l-blue); --l-kn: 'Series'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard.kind-music { --l-k: var(--l-lilac); --l-kn: 'Music'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard.kind-book { --l-k: var(--l-sky); --l-kn: 'Book'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard.kind-audiobook { --l-k: var(--l-tan); --l-kn: 'Audio'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard:not(:only-child):nth-child(5n + 1),
+:root[data-look='broadcast'][data-skin='bridge'] :has(> .pcard:only-child):nth-child(5n + 1) { --l-code: '1965'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard:not(:only-child):nth-child(5n + 2),
+:root[data-look='broadcast'][data-skin='bridge'] :has(> .pcard:only-child):nth-child(5n + 2) { --l-code: '0066'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard:not(:only-child):nth-child(5n + 3),
+:root[data-look='broadcast'][data-skin='bridge'] :has(> .pcard:only-child):nth-child(5n + 3) { --l-code: '4711'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard:not(:only-child):nth-child(5n + 4),
+:root[data-look='broadcast'][data-skin='bridge'] :has(> .pcard:only-child):nth-child(5n + 4) { --l-code: '2187'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard:not(:only-child):nth-child(5n + 5),
+:root[data-look='broadcast'][data-skin='bridge'] :has(> .pcard:only-child):nth-child(5n + 5) { --l-code: '0042'; }
+
+/* the art is square-cornered in every frame but plain */
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-art,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-art img,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-art .pcard-link,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-art > .poster-fallback { border-radius: 0 !important; }
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']):not([data-bridge-posters='frame']) .pcard { border-radius: 0 !important; }
+/* the frames draw with these; the other looks' ticket and TV-set parts are cleared first */
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard::before,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard::after,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-body::before {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  width: auto;
+  height: auto;
+  right: auto;
+  transform: none;
+  transition: none;
+}
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-title {
+  font-family: var(--l-font) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em !important;
+  font-weight: 600 !important;
+  line-height: 1.05;
+}
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-meta,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-genres,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .pcard .pcard-body small {
+  font-family: var(--l-font) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.78rem;
+}
+
+/* C · Console block: a block in the kind's colour under the art, a code at its
+   top left and the name at its bottom right, as on the console's left column */
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-body {
+  position: relative;
+  margin-top: var(--l-gap);
+  min-height: 64px;
+  padding: 18px 10px 5px !important;
+  background: var(--l-k) !important;
+  color: #000 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 1px;
+  text-align: right !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-body::before {
+  content: counter(lcars-card, decimal-leading-zero) '-' var(--l-code, '0') !important;
+  display: block !important;
+  position: absolute;
+  top: 4px;
+  left: 10px;
+  font-family: var(--l-font);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: #000;
+  opacity: 0.7;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-title { color: #000 !important; font-size: 1.05rem; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-meta,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-genres,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-body small { color: rgba(0, 0, 0, 0.72) !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard.pcard-current .pcard-body { background: var(--l-gold) !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard:hover .pcard-body { filter: brightness(1.15); }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-progress { align-self: stretch; }
+
+/* A · Viewscreen: a header bar with end caps and the kind's word, a thin frame */
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard { position: relative; padding-top: 26px !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  box-sizing: border-box;
+  border-left: 12px solid var(--l-k);
+  border-right: 12px solid var(--l-k);
+  border-radius: 10px;
+  background: linear-gradient(var(--l-k), var(--l-k)) left 4px center / calc(100% - 8px) 8px no-repeat;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard::after {
+  content: var(--l-kn) !important;
+  display: block !important;
+  position: absolute;
+  top: 0;
+  left: 16px;
+  height: 20px;
+  padding: 0 6px;
+  background: #000;
+  color: var(--l-k);
+  font-family: var(--l-font);
+  font-weight: 600;
+  font-size: 0.82rem;
+  line-height: 20px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard .pcard-art { border: 2px solid var(--l-k) !important; padding: 5px !important; background: #000 !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard .pcard-body { text-align: right !important; align-items: flex-end; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard .pcard-title { color: var(--l-peach) !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard .pcard-meta,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='screen'] .pcard .pcard-genres { color: var(--l-sky) !important; }
+
+/* B · Readout: a bracket beside the art, and under it a big number (how far
+   along, the rating, or the year) with the name in a pill */
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-art {
+  border-left: 14px solid var(--l-k) !important;
+  border-radius: 14px 0 0 14px !important;
+  padding-left: 5px !important;
+  background: #000 !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-body {
+  position: relative;
+  margin-top: 6px;
+  min-height: 48px;
+  padding: 4px 14px 5px 62px !important;
+  background: linear-gradient(90deg, transparent 0 57px, var(--l-k) 57px) !important;
+  border-radius: 0 24px 24px 0 !important;
+  color: #000 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: right !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-body::before {
+  content: attr(data-l-num) !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 53px;
+  box-sizing: border-box;
+  padding-right: 4px;
+  border-left: 10px solid var(--l-k);
+  border-radius: 24px 0 0 24px;
+  font-family: var(--l-font);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--l-k);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-body:not([data-l-num])::before { content: counter(lcars-card, decimal-leading-zero) !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-title { color: #000 !important; font-size: 0.95rem; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-meta,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-genres,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-body small { color: rgba(0, 0, 0, 0.72) !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-progress { align-self: stretch; }
+
+/* D · Elbow frame: the card sits in an elbow of its kind's colour, the word in the bar */
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='frame'] .pcard {
+  position: relative;
+  border: 0 solid var(--l-k) !important;
+  border-width: 20px 0 10px 24px !important;
+  border-radius: 34px 0 0 24px !important;
+  padding: 6px 0 6px 6px !important;
+  background: #000 !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='frame'] .pcard::after {
+  content: var(--l-kn) !important;
+  display: block !important;
+  position: absolute;
+  top: -20px;
+  right: 6px;
+  height: 20px;
+  line-height: 20px;
+  color: #000;
+  font-family: var(--l-font);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='frame'] .pcard::before {
+  content: counter(lcars-card, decimal-leading-zero) !important;
+  display: block !important;
+  position: absolute;
+  left: -22px;
+  bottom: 2px;
+  font-family: var(--l-font);
+  font-size: 0.65rem;
+  color: #000;
+  opacity: 0.75;
+}
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='frame'] .pcard .pcard-body { text-align: right !important; align-items: flex-end; padding-right: 4px !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='frame'] .pcard .pcard-title { color: var(--l-peach) !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='frame'] .pcard .pcard-meta,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='frame'] .pcard .pcard-genres { color: var(--l-sky) !important; }
+
+/* progress on a coloured block: a dark groove, a black fill */
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-progress .bar,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-progress .bar { background: rgba(0, 0, 0, 0.3) !important; border-radius: 0 !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-progress .bar > span,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-progress .bar > span { background: #000 !important; border-radius: 0 !important; }
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='block'] .pcard .pcard-progress small,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-posters='readout'] .pcard .pcard-progress small { color: #000 !important; }
+
+/* ---- The hero spots: always the elbow ---------------------------------------- */
+:root[data-look='broadcast'][data-skin='bridge'] .bh-hero,
+:root[data-look='broadcast'][data-skin='bridge'] .fp-broadcast .title-hero {
+  --l-k: var(--l-orange);
+  border: 0 solid var(--l-k) !important;
+  border-width: 28px 0 14px 40px !important;
+  border-radius: 64px 0 0 52px !important;
+  background: #000 !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .fp-broadcast .title-hero:not(.kind-movie) { --l-k: var(--l-blue); }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-hero .bh-eyebrow {
+  align-self: flex-start;
+  background: var(--l-k);
+  color: #000;
+  font-family: var(--l-font);
+  letter-spacing: 0.1em;
+  padding: 2px 14px 1px 18px;
+  border-radius: 999px 0 0 999px;
+}
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .fp-broadcast .title-poster,
+:root[data-look='broadcast'][data-skin='bridge']:not([data-bridge-posters='plain']) .fp-broadcast .title-poster img { border-radius: 0 !important; }
+@media (max-width: 700px) {
+  :root[data-look='broadcast'][data-skin='bridge'] .bh-hero,
+  :root[data-look='broadcast'][data-skin='bridge'] .fp-broadcast .title-hero { border-width: 18px 0 10px 22px !important; border-radius: 40px 0 0 32px !important; }
+}
+
+/* ---- Tabs and choices in a row: one joined bar --------------------------------
+   Coloured blocks with black gaps, words at the bottom right, a rounded cap at
+   the start and a filler block to end it. The chosen one is orange, with a light. */
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--l-gap) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button) {
+  --l-c: var(--l-violet);
+  position: relative;
+  min-height: 40px;
+  min-width: 56px;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0 12px 4px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--l-c) !important;
+  color: #000 !important;
+  font-family: var(--l-font);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):nth-child(6n + 1) { --l-c: var(--l-blue); }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):nth-child(6n + 2) { --l-c: var(--l-sky); }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):nth-child(6n + 3) { --l-c: var(--l-lilac); }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):nth-child(6n + 4) { --l-c: var(--l-peach); }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):nth-child(6n + 5) { --l-c: var(--l-tan); }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):nth-child(6n + 6) { --l-c: var(--l-almond); }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):first-child { border-radius: 20px 0 0 20px !important; padding-left: 22px !important; }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button) :is(svg, span, small) { color: #000 !important; }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a.active, button.active, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) { --l-c: var(--l-orange); }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a.active, button.active, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true'])::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #000;
+}
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a.active, button.active, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']):first-child::before { left: 14px; }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg)::after {
+  content: '' !important;
+  display: block !important;
+  flex: none;
+  width: 26px;
+  min-height: 40px;
+  background: var(--l-mauve);
+  border-radius: 0 20px 20px 0;
+}
+:root[data-look='broadcast'][data-skin='bridge'] :is(.page-tabs, .kind-tabs, .b-kinds, .seg, .view-switch, .tv-seg) > :is(a, button):focus-visible { --l-c: var(--l-gold); outline: 2px solid #fff !important; outline-offset: 1px; }
+
+/* ---- Big buttons: console buttons, a code above, the name at the bottom right */
+:root[data-look='broadcast'][data-skin='bridge'] :is(.bh-hero-btns, .title-actions, .bc-title-actions) > :is(a, button) {
+  position: relative;
+  min-height: 52px !important;
+  align-items: flex-end !important;
+  justify-content: flex-end !important;
+  padding: 16px 22px 6px !important;
+  border-radius: 26px !important;
+  font-family: var(--l-font) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] :is(.bh-hero-btns, .title-actions, .bc-title-actions) > :is(a, button):not(.primary):not(.btn-primary) { border-radius: 26px 0 0 26px !important; }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.bh-hero-btns, .title-actions, .bc-title-actions) > :is(a, button)::before {
+  content: var(--l-bc, '01-5735');
+  position: absolute;
+  top: 4px;
+  right: 22px;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  opacity: 0.7;
+}
+:root[data-look='broadcast'][data-skin='bridge'] :is(.bh-hero-btns, .title-actions, .bc-title-actions) > :is(a, button):nth-child(2) { --l-bc: '02-0019'; }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.bh-hero-btns, .title-actions, .bc-title-actions) > :is(a, button):nth-child(3) { --l-bc: '03-4471'; }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.bh-hero-btns, .title-actions, .bc-title-actions) > :is(a, button):nth-child(4) { --l-bc: '04-0001'; }
+:root[data-look='broadcast'][data-skin='bridge'] :is(.bh-hero-btns, .title-actions, .bc-title-actions) > :is(a, button):nth-child(n + 5) { --l-bc: '05-1701'; }
+
+/* ---- Status tags on posters: a cap, the state, a short code ------------------- */
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill {
+  --l-t: var(--l-sky);
+  --l-tc: '';
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0 !important;
+  height: 20px;
+  padding: 0 0 0 18px !important;
+  border-radius: 10px 0 0 10px !important;
+  background: linear-gradient(90deg, var(--l-t) 0 10px, #000 10px 13px, var(--l-t) 13px) !important;
+  color: #000 !important;
+  font-family: var(--l-font) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 20px;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill svg { display: none; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill::after {
+  content: var(--l-tc);
+  margin-left: 6px;
+  padding: 0 5px;
+  height: 100%;
+  background: #000;
+  color: var(--l-t);
+  border: 1px solid var(--l-t);
+  box-sizing: border-box;
+  line-height: 18px;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-downloaded) { --l-t: var(--b-ok); --l-tc: 'IN'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-downloading) { --l-t: var(--l-gold); --l-tc: 'DL'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-paused, .pill-partial) { --l-t: var(--l-tan); --l-tc: 'HLD'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-partial) { --l-tc: 'PRT'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-searching) { --l-t: var(--l-gold); --l-tc: 'SRC'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-pending) { --l-t: var(--l-violet); --l-tc: 'Q'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-added, .pill-details) { --l-t: var(--l-sky); --l-tc: 'OFF'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-details) { --l-tc: 'SYN'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-failed, .pill-nodetails) { --l-t: var(--l-red); --l-tc: 'ERR'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill:is(.pill-streams) { --l-t: var(--l-blue); --l-tc: 'NET'; }
+:root[data-look='broadcast'][data-skin='bridge'] .pcard .pill.pill-downloading::after { animation: bridge-blink 1s infinite; }
+
+/* ---- Section titles: cap · title · bar · cap ---------------------------------- */
+:root[data-look='broadcast'][data-skin='bridge'] .bh-section { --l-h: var(--l-orange); }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-section:nth-of-type(4n + 2) { --l-h: var(--l-blue); }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-section:nth-of-type(4n + 3) { --l-h: var(--l-lilac); }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-section:nth-of-type(4n + 4) { --l-h: var(--l-sky); }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head { align-items: center !important; min-height: 30px; padding: 0 20px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head::before {
+  height: 100% !important;
+  border-radius: 15px !important;
+  background:
+    linear-gradient(var(--l-h), var(--l-h)) left 20px center / calc(100% - 40px) 12px no-repeat,
+    linear-gradient(90deg, var(--l-h) 0 16px, transparent 16px calc(100% - 16px), var(--l-h) calc(100% - 16px)) !important;
+}
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head > h2 { color: var(--l-h) !important; margin-left: 4px !important; padding: 0 10px; font-size: 1.6rem !important; line-height: 30px; }
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head > a,
+:root[data-look='broadcast'][data-skin='bridge'] .bh-head > button { margin-right: 4px !important; color: var(--l-h) !important; font-family: var(--l-font); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ---- Still: the Motion switch is off, or the system asks for less motion -- */
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-still] *,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-still] *::before,
+:root[data-look='broadcast'][data-skin='bridge'][data-bridge-still] *::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-look='broadcast'][data-skin='bridge'] *,
+  :root[data-look='broadcast'][data-skin='bridge'] *::before,
+  :root[data-look='broadcast'][data-skin='bridge'] *::after { animation: none !important; }
+}

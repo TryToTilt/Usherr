@@ -37,6 +37,7 @@ try {
     document.documentElement.dataset.look = 'broadcast'
     document.documentElement.dataset.layout = 'broadcast'
   }
+  if (look === 'bridge') document.documentElement.dataset.skin = 'bridge' // Broadcast with the Bridge skin (neu/bridge.css)
   // and on a TV everything bigger: picked under You, or a TV's own browser
   // Usherr: a TV's own browser is marked too, so the remote (remote/) is on from the start
   if (tvUA) document.documentElement.dataset.tvBrowser = '1'
@@ -57,7 +58,9 @@ try {
 
 // The chosen language is loaded before anything else, so text the app sets up
 // as it starts is already in that language.
-void loadLanguage().finally(() => import('./start.tsx'))
+// Usherr: the Bridge skin's styles and font are only fetched when it is picked, alongside the language.
+const skin = document.documentElement.dataset.skin === 'bridge' ? import('./neu/bridge.ts').catch(() => undefined) : undefined
+void Promise.all([loadLanguage(), skin]).finally(() => import('./start.tsx'))
 
 // A picture that fails to load (a cover that does not exist, a host that is down) shows the browser's broken-image
 // icon. Hide it instead; the box it sits in keeps its own background. A new address that loads clears the mark.

@@ -6,6 +6,7 @@ import type { ItemState } from './state'
 import type { OutsideScores } from '../api'
 import { t } from '../i18n'
 import { coverThumb, isMusicCover, THUMB_SIDE } from '../coverThumb'
+import { posterReadout } from '../neu/bridge/lcars'
 
 // Shown when a title has no poster (or its image fails to load): the Mediarium
 // mark on a soft gradient, with no text, so every card stays the same shape.
@@ -239,7 +240,7 @@ export default function PosterCard({
           </div>
         )}
       </div>
-      <div className="pcard-body" data-admit={kind === 'movie' ? t('Admit one') : undefined}>
+      <div className="pcard-body" data-admit={kind === 'movie' ? t('Admit one') : undefined} data-l-num={posterReadout(progress?.pct, rating, meta) || undefined}>
         {to ? (
           <Link to={to} className="pcard-title">
             {title}
